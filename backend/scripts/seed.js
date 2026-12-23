@@ -5,8 +5,34 @@ import bcrypt from 'bcryptjs';
 import { config } from '../src/config.js';
 import { pool } from '../src/db.js';
 
-const DEMO_PASSWORD = 'Password@123';
 const reset = process.argv.includes('--reset');
+const adminOnly = process.argv.includes('--admin-only');
+const envDemoPassword = process.env.SEED_DEMO_PASSWORD?.trim();
+
+if (config.isProd) {
+  if (reset) {
+    console.error('Refusing to run --reset in production.');
+    await pool.end();
+    process.exit(1);
+  }
+  if (!adminOnly && (!envDemoPassword || envDemoPassword === 'Password@123')) {
+    console.error('Refusing to seed demo users in production: set SEED_DEMO_PASSWORD (and do not use Password@123).');
+    await pool.end();
+    process.exit(1);
+  }
+  if (adminOnly && (!config.adminEmail || !config.adminPassword)) {
+    console.error('ADMIN_EMAIL and ADMIN_PASSWORD are required when running --admin-only in production.');
+    await pool.end();
+    process.exit(1);
+  }
+  if (config.adminPassword === 'Password@123') {
+    console.error('Refusing to seed in production with ADMIN_PASSWORD=Password@123.');
+    await pool.end();
+    process.exit(1);
+  }
+}
+
+const DEMO_PASSWORD = envDemoPassword || 'Password@123';
 
 const COOKS = [
   { email: 'premila@dailydibba.local', owner: 'Premila Ben', kitchen: "Premila Ben's Kitchen", cuisines: ['Gujarati', 'Jain'],
@@ -58,33 +84,37 @@ try {
     console.log('ADMIN_EMAIL / ADMIN_PASSWORD not set — no admin created');
   }
 
-  for (const c of COOKS) {
-    const u = await upsertUser(client, { name: c.owner, email: c.email, role: 'cook' }, DEMO_PASSWORD);
-    if (!u.created) continue;
-    const cp = await client.query(
-      `INSERT INTO cook_profiles (user_id, kitchen_name, cuisines, is_veg, area, city, latitude, longitude,
-                                  image_url, rating_avg, is_approved)
-       VALUES ($1,$2,$3,$4,$5,'Ahmedabad',$6,$7,$8,$9,true) RETURNING id`,
-      [u.id, c.kitchen, c.cuisines, c.veg, c.area, c.lat, c.lng, `/uploads/seed/${c.img}`, c.rating],
-    );
-    for (const d of c.dishes) {
-      await client.query(
-        `INSERT INTO menu_items (cook_id, name, description, category, price, image_url, is_veg, quantity_left)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
-        [cp.rows[0].id, d.name, d.desc, d.category, d.price, `/uploads/seed/${d.img}`, c.veg, d.qty],
+  if (!adminOnly) {
+    for (const c of COOKS) {
+      const u = await upsertUser(client, { name: c.owner, email: c.email, role: 'cook' }, DEMO_PASSWORD);
+      if (!u.created) continue;
+      const cp = await client.query(
+        `INSERT INTO cook_profiles (user_id, kitchen_name, cuisines, is_veg, area, city, latitude, longitude,
+                                    image_url, rating_avg, is_approved)
+         VALUES ($1,$2,$3,$4,$5,'Ahmedabad',$6,$7,$8,$9,true) RETURNING id`,
+        [u.id, c.kitchen, c.cuisines, c.veg, c.area, c.lat, c.lng, `/uploads/seed/${c.img}`, c.rating],
       );
+      for (const d of c.dishes) {
+        await client.query(
+          `INSERT INTO menu_items (cook_id, name, description, category, price, image_url, is_veg, quantity_left)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+          [cp.rows[0].id, d.name, d.desc, d.category, d.price, `/uploads/seed/${d.img}`, c.veg, d.qty],
+        );
+      }
+      console.log(`Seeded cook ${c.kitchen}`);
     }
-    console.log(`Seeded cook ${c.kitchen}`);
+
+    const cust = await upsertUser(client, { name: 'Demo Customer', email: 'customer@dailydibba.local', role: 'customer', phone: '9000000001' }, DEMO_PASSWORD);
+    const del = await upsertUser(client, { name: 'Demo Rider', email: 'rider@dailydibba.local', role: 'delivery', phone: '9000000002' }, DEMO_PASSWORD);
+    if (del.created) await client.query(`INSERT INTO partner_profiles (user_id, vehicle_type) VALUES ($1, 'Bike')`, [del.id]);
+    if (cust.created) console.log('Seeded demo customer + delivery partner');
   }
 
-  const cust = await upsertUser(client, { name: 'Demo Customer', email: 'customer@dailydibba.local', role: 'customer', phone: '9000000001' }, DEMO_PASSWORD);
-  const del = await upsertUser(client, { name: 'Demo Rider', email: 'rider@dailydibba.local', role: 'delivery', phone: '9000000002' }, DEMO_PASSWORD);
-  if (del.created) await client.query(`INSERT INTO partner_profiles (user_id, vehicle_type) VALUES ($1, 'Bike')`, [del.id]);
-  if (cust.created) console.log('Seeded demo customer + delivery partner');
-
   await client.query('COMMIT');
-  console.log(`\n✔ Done. Demo logins use password: ${DEMO_PASSWORD}`);
-  console.log('  customer@dailydibba.local · rider@dailydibba.local · premila@dailydibba.local (cook) …');
+  console.log('\n✔ Done.');
+  if (!adminOnly) {
+    console.log('  Demo accounts seeded: customer@dailydibba.local · rider@dailydibba.local · premila@dailydibba.local (cook) …');
+  }
 } catch (err) {
   await client.query('ROLLBACK');
   console.error('Seed failed:', err.message);

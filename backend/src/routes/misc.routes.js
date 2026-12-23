@@ -3,7 +3,10 @@ import { Router } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { Readable } from 'node:stream';
 import multer from 'multer';
+import { v2 as cloudinary } from 'cloudinary';
+import { config } from '../config.js';
 import { query } from '../db.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
@@ -12,19 +15,51 @@ import { listNotifications } from '../services/notifications.js';
 import { badRequest } from '../utils/httpError.js';
 
 export const UPLOAD_DIR = path.resolve('uploads');
-fs.mkdirSync(path.join(UPLOAD_DIR, 'dishes'), { recursive: true });
 
 const EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
 
+if (config.cloudinary) {
+  cloudinary.config({
+    cloud_name: config.cloudinary.cloudName,
+    api_key: config.cloudinary.apiKey,
+    api_secret: config.cloudinary.apiSecret,
+    secure: true,
+  });
+} else {
+  fs.mkdirSync(path.join(UPLOAD_DIR, 'dishes'), { recursive: true });
+}
+
+const storage = config.cloudinary
+  ? multer.memoryStorage()
+  : multer.diskStorage({
+      destination: (req, file, cb) => cb(null, path.join(UPLOAD_DIR, 'dishes')),
+      // Random name + extension chosen from the verified MIME type, never from the client's filename.
+      filename: (req, file, cb) => cb(null, `${crypto.randomUUID()}${EXT[file.mimetype]}`),
+    });
+
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: (req, file, cb) => cb(null, path.join(UPLOAD_DIR, 'dishes')),
-    // Random name + extension chosen from the verified MIME type, never from the client's filename.
-    filename: (req, file, cb) => cb(null, `${crypto.randomUUID()}${EXT[file.mimetype]}`),
-  }),
+  storage,
   limits: { fileSize: 3 * 1024 * 1024, files: 1 },
   fileFilter: (req, file, cb) => (EXT[file.mimetype] ? cb(null, true) : cb(badRequest('Only JPG, PNG or WebP images are allowed'))),
 });
+
+function uploadToCloudinary(buffer) {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder: 'dailydibba/dishes', resource_type: 'image' },
+      (err, result) => {
+        if (err) {
+          if (err.http_code >= 400 && err.http_code < 500) {
+            return reject(badRequest(err.message || 'Invalid image upload'));
+          }
+          return reject(new Error(err.message || 'Image upload failed'));
+        }
+        resolve(result);
+      },
+    );
+    Readable.from(buffer).pipe(stream);
+  });
+}
 
 export const notificationsRouter = Router();
 notificationsRouter.use(authenticate);
@@ -54,7 +89,11 @@ notificationsRouter.patch('/:id/read', validate({ params: idParam }), async (req
 export const uploadsRouter = Router();
 
 // POST /api/uploads/image  (multipart field "image") → { url } to use as `imageUrl` on a dish / cook profile
-uploadsRouter.post('/image', authenticate, requireRole('cook', 'admin'), upload.single('image'), (req, res) => {
+uploadsRouter.post('/image', authenticate, requireRole('cook', 'admin'), upload.single('image'), async (req, res) => {
   if (!req.file) throw badRequest('Attach an image in the "image" field');
+  if (config.cloudinary) {
+    const result = await uploadToCloudinary(req.file.buffer);
+    return res.status(201).json({ url: result.secure_url });
+  }
   res.status(201).json({ url: `/uploads/dishes/${req.file.filename}` });
 });
