@@ -3,6 +3,7 @@ import './PlaceOrder.css'
 import { StoreContext } from '../../context/StoreContext'
 import { useNavigate } from 'react-router-dom'
 import { checkout } from '../../api/orders.js'
+import { getAddresses } from '../../api/auth.js'
 
 const PlaceOrder = () => {
   const { cartData, clearLocalCart, fetchNotifications, user, showToast } = useContext(StoreContext);
@@ -10,13 +11,14 @@ const PlaceOrder = () => {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [savedAddresses, setSavedAddresses] = useState([]);
 
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
     email: user?.email || '',
     phone: user?.phone || '',
-    street: '',
+    street: user?.address || '',
     city: 'Ahmedabad',
     state: 'Gujarat',
     zip: '',
@@ -30,8 +32,25 @@ const PlaceOrder = () => {
       ...prev,
       email: prev.email || user?.email || '',
       phone: prev.phone || user?.phone || '',
+      street: prev.street || user?.address || '',
     }));
   }, [user]);
+
+  useEffect(() => {
+    getAddresses()
+      .then((res) => setSavedAddresses(res?.addresses || []))
+      .catch(() => {});
+  }, []);
+
+  const applySavedAddress = (addr) => {
+    setForm((prev) => ({
+      ...prev,
+      street: addr.line || prev.street,
+      city: addr.city || prev.city,
+      state: addr.state || prev.state,
+      zip: addr.pincode || prev.zip,
+    }));
+  };
 
   const set = (field) => (e) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
 
@@ -125,6 +144,29 @@ const PlaceOrder = () => {
     <form onSubmit={handleSubmit} className='place-order'>
       <div className="place-order-left">
         <p className="title">Delivery Information</p>
+        {savedAddresses.length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
+            {savedAddresses.map((addr) => (
+              <button
+                key={addr.id}
+                type="button"
+                onClick={() => applySavedAddress(addr)}
+                style={{
+                  padding: '6px 12px',
+                  fontSize: 12,
+                  borderRadius: 999,
+                  border: '1px solid #fed7aa',
+                  background: '#fff7ed',
+                  color: '#c2410c',
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                }}
+              >
+                {addr.label}: {addr.line.slice(0, 28)}{addr.line.length > 28 ? '…' : ''}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="multi-fields">
           <input type="text" placeholder='First name' value={form.firstName} onChange={set('firstName')} required />
           <input type="text" placeholder='Last name' value={form.lastName} onChange={set('lastName')} required />

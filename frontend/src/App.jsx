@@ -9,6 +9,7 @@ import CookDetails from './components/CookDetails/CookDetails'
 import PickUp from './pages/PickUp/PickUp'
 import MyOrders from './pages/MyOrders/MyOrders'
 import Wishlist from './pages/Wishlist/Wishlist'
+import Profile from './pages/Profile/Profile'
 import Footer from './components/Footer/Footer'
 import LoginPopup from './components/LoginPopup/LoginPopup'
 import { StoreContext } from './context/StoreContext'
@@ -95,6 +96,9 @@ const App = () => {
             <Route path='/admin'        element={<ProtectedRoute roles={['admin']}><AdminDashboard /></ProtectedRoute>} />
             <Route path='/admin/cooks'  element={<ProtectedRoute roles={['admin']}><AdminCooks /></ProtectedRoute>} />
             <Route path='/admin/orders' element={<ProtectedRoute roles={['admin']}><AdminOrders /></ProtectedRoute>} />
+
+            {/* Authenticated profile (all roles) */}
+            <Route path='/profile' element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 
             {/* Fallback */}
             <Route path='*' element={<Navigate to='/' replace />} />

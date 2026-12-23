@@ -14,6 +14,8 @@ const ROLE_REDIRECT = {
   admin: '/admin',
 };
 
+const COOK_CUISINE_OPTIONS = ['Gujarati', 'Punjabi', 'South Indian', 'Jain', 'Diet Food'];
+
 const PROMO_SLIDES = [
   {
     image: promo03,
@@ -134,7 +136,11 @@ const LoginPopup = ({ setShowLogin }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [address, setAddress] = useState('');
   const [kitchenName, setKitchenName] = useState('');
+  const [cuisines, setCuisines] = useState(['Gujarati']);
+  const [area, setArea] = useState('');
+  const [isVeg, setIsVeg] = useState(true);
   const [vehicleType, setVehicleType] = useState('');
 
   // Carousel state
@@ -186,10 +192,16 @@ const LoginPopup = ({ setShowLogin }) => {
           email,
           password,
           role: 'customer',
+          address: address.trim() || undefined,
         });
       } else if (currState === 'Cook Sign Up') {
         if (!kitchenName.trim()) {
           setError('Kitchen name is required.');
+          setLoading(false);
+          return;
+        }
+        if (cuisines.length === 0) {
+          setError('Select at least one cuisine type.');
           setLoading(false);
           return;
         }
@@ -200,6 +212,10 @@ const LoginPopup = ({ setShowLogin }) => {
           password,
           role: 'cook',
           kitchenName: kitchenName.trim(),
+          cuisines,
+          isVeg,
+          address: address.trim() || undefined,
+          area: area.trim() || undefined,
         });
       } else if (currState === 'Delivery Sign Up') {
         user = await register({
@@ -207,6 +223,7 @@ const LoginPopup = ({ setShowLogin }) => {
           email,
           password,
           role: 'delivery',
+          address: address.trim() || undefined,
           vehicleType: vehicleType.trim() || undefined,
         });
       }
@@ -435,22 +452,92 @@ const LoginPopup = ({ setShowLogin }) => {
                 />
               </div>
 
-              {currState === 'Cook Sign Up' && (
+              {isSignUp && (
                 <div className="mmt-field">
-                  <label htmlFor="dd-kitchen">Kitchen / Tiffin Service Name</label>
+                  <label htmlFor="dd-address">
+                    {currState === 'Cook Sign Up'
+                      ? 'Kitchen Street Address (Optional)'
+                      : currState === 'Delivery Sign Up'
+                        ? 'Base / Service Address (Optional)'
+                        : 'Delivery Address (Optional)'}
+                  </label>
                   <input
-                    id="dd-kitchen"
+                    id="dd-address"
                     type="text"
-                    placeholder="e.g. Annapurna Home Kitchen"
-                    value={kitchenName}
-                    onChange={(e) => setKitchenName(e.target.value)}
-                    minLength={2}
-                    required
+                    placeholder={
+                      currState === 'Delivery Sign Up'
+                        ? 'e.g. Navrangpura / West Ahmedabad'
+                        : 'e.g. 12B, Sunrise Flats, Navrangpura'
+                    }
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    maxLength={300}
+                    autoComplete="street-address"
                   />
-                  <small className="mmt-field-note">
-                    Your kitchen becomes visible to customers after admin approval.
-                  </small>
                 </div>
+              )}
+
+              {currState === 'Cook Sign Up' && (
+                <>
+                  <div className="mmt-field">
+                    <label htmlFor="dd-kitchen">Kitchen / Tiffin Service Name</label>
+                    <input
+                      id="dd-kitchen"
+                      type="text"
+                      placeholder="e.g. Annapurna Home Kitchen"
+                      value={kitchenName}
+                      onChange={(e) => setKitchenName(e.target.value)}
+                      minLength={2}
+                      required
+                    />
+                    <small className="mmt-field-note">
+                      Your kitchen becomes visible to customers after admin approval.
+                    </small>
+                  </div>
+
+                  <div className="mmt-field">
+                    <label>Cuisines You Cook</label>
+                    <div className="mmt-cuisine-chips">
+                      {COOK_CUISINE_OPTIONS.map((c) => {
+                        const selected = cuisines.includes(c);
+                        return (
+                          <button
+                            key={c}
+                            type="button"
+                            className={`mmt-cuisine-chip ${selected ? 'active' : ''}`}
+                            onClick={() =>
+                              setCuisines((prev) =>
+                                prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c],
+                              )
+                            }
+                          >
+                            {c}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="mmt-field">
+                    <label htmlFor="dd-area">Area / Neighbourhood (Optional)</label>
+                    <input
+                      id="dd-area"
+                      type="text"
+                      placeholder="e.g. Navrangpura"
+                      value={area}
+                      onChange={(e) => setArea(e.target.value)}
+                    />
+                  </div>
+
+                  <label className="mmt-condition" style={{ marginTop: 0 }}>
+                    <input
+                      type="checkbox"
+                      checked={isVeg}
+                      onChange={(e) => setIsVeg(e.target.checked)}
+                    />
+                    <span>Pure Veg Kitchen</span>
+                  </label>
+                </>
               )}
 
               {currState === 'Delivery Sign Up' && (

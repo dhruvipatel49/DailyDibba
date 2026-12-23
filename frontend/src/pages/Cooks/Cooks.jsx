@@ -142,10 +142,11 @@ const Cooks = () => {
           {cooks.map((cook) => {
             const locationText = [cook.area, cook.address, cook.city].filter(Boolean).join(', ');
             const ratingDisplay = Number(cook.rating) > 0 ? cook.rating : 'New';
+            const cuisineText = cook.cuisine || (Array.isArray(cook.cuisines) ? cook.cuisines.join(', ') : '') || 'Homestyle Kitchen';
             return (
               <div key={cook.id} className="cook-card">
                 <div className="cook-img-container">
-                  <img src={imageUrl(cook.image)} alt={cook.cookName} className="cook-img" />
+                  <img src={imageUrl(cook.image) || assets.food_1} alt={cook.cookName} className="cook-img" />
                   {cook.isVeg && <span className="veg-badge">Pure Veg</span>}
                 </div>
 
@@ -157,7 +158,7 @@ const Cooks = () => {
                       <img src={assets.rating_starts} alt="rating stars" />
                     </div>
                   </div>
-                  <p className="cook-cuisine">{cook.cuisine}</p>
+                  <p className="cook-cuisine">{cuisineText}</p>
                   <p className="cook-address">📍 {locationText || 'Ahmedabad'}</p>
 
                   <button onClick={() => navigate(`/cooks/${cook.id}`)} className="view-menu-btn">

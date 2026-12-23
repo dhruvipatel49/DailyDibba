@@ -48,7 +48,7 @@ router.get('/users', validate({ query: adminUsersQuery }), async (req, res) => {
     where.push(`(name ILIKE ${like} OR email ILIKE ${like})`);
   }
   const { rows } = await query(
-    `SELECT id, name, email, phone, role, is_active AS "isActive", created_at AS "createdAt"
+    `SELECT id, name, email, phone, address, role, is_active AS "isActive", created_at AS "createdAt"
        FROM users WHERE ${where.join(' AND ')} ORDER BY created_at DESC LIMIT ${f.limit} OFFSET ${f.offset}`,
     params,
   );
@@ -70,7 +70,8 @@ router.patch('/users/:id', validate({ params: idParam, body: adminUserPatchBody 
 router.get('/cooks', validate({ query: adminCooksQuery }), async (req, res) => {
   const { approved } = req.valid.query;
   const { rows } = await query(
-    `SELECT cp.id, cp.kitchen_name AS "kitchenName", cp.cuisines, cp.is_veg AS "isVeg", cp.area, cp.city,
+    `SELECT cp.id, cp.kitchen_name AS "kitchenName", cp.cuisines, cp.is_veg AS "isVeg",
+            cp.address_line AS address, cp.area, cp.city,
             cp.is_approved AS "isApproved", cp.rating_avg AS rating, cp.rating_count AS "ratingCount",
             u.id AS "userId", u.name AS "ownerName", u.email, u.phone, u.is_active AS "isActive"
        FROM cook_profiles cp JOIN users u ON u.id = cp.user_id
@@ -98,7 +99,8 @@ router.patch('/cooks/:id/approval', validate({ params: idParam, body: adminCookA
 // GET /api/admin/delivery-partners — who can I assign?
 router.get('/delivery-partners', async (req, res) => {
   const { rows } = await query(
-    `SELECT u.id, u.name, u.phone, pp.vehicle_type AS "vehicleType", COALESCE(pp.is_available, true) AS "isAvailable",
+    `SELECT u.id, u.name, u.phone, COALESCE(pp.address, u.address) AS address,
+            pp.vehicle_type AS "vehicleType", COALESCE(pp.is_available, true) AS "isAvailable",
             (SELECT COUNT(*)::int FROM orders o WHERE o.delivery_partner_id = u.id
                 AND o.status NOT IN ('delivered','cancelled')) AS "activeDeliveries"
        FROM users u LEFT JOIN partner_profiles pp ON pp.user_id = u.id

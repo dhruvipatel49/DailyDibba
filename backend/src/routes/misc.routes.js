@@ -8,7 +8,7 @@ import multer from 'multer';
 import { v2 as cloudinary } from 'cloudinary';
 import { config } from '../config.js';
 import { query } from '../db.js';
-import { authenticate, requireRole } from '../middleware/auth.js';
+import { authenticate } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { idParam } from '../schemas.js';
 import { listNotifications } from '../services/notifications.js';
@@ -43,10 +43,10 @@ const upload = multer({
   fileFilter: (req, file, cb) => (EXT[file.mimetype] ? cb(null, true) : cb(badRequest('Only JPG, PNG or WebP images are allowed'))),
 });
 
-function uploadToCloudinary(buffer) {
+function uploadToCloudinary(buffer, folder = 'dailydibba/dishes') {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { folder: 'dailydibba/dishes', resource_type: 'image' },
+      { folder, resource_type: 'image' },
       (err, result) => {
         if (err) {
           if (err.http_code >= 400 && err.http_code < 500) {
@@ -88,11 +88,12 @@ notificationsRouter.patch('/:id/read', validate({ params: idParam }), async (req
 
 export const uploadsRouter = Router();
 
-// POST /api/uploads/image  (multipart field "image") → { url } to use as `imageUrl` on a dish / cook profile
-uploadsRouter.post('/image', authenticate, requireRole('cook', 'admin'), upload.single('image'), async (req, res) => {
+// POST /api/uploads/image  (multipart field "image") → { url } for dish photos or user avatars
+uploadsRouter.post('/image', authenticate, upload.single('image'), async (req, res) => {
   if (!req.file) throw badRequest('Attach an image in the "image" field');
   if (config.cloudinary) {
-    const result = await uploadToCloudinary(req.file.buffer);
+    const folder = req.query.kind === 'avatar' ? 'dailydibba/avatars' : 'dailydibba/dishes';
+    const result = await uploadToCloudinary(req.file.buffer, folder);
     return res.status(201).json({ url: result.secure_url });
   }
   res.status(201).json({ url: `/uploads/dishes/${req.file.filename}` });

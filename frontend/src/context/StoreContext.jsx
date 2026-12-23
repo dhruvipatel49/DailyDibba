@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useCallback } from 'react';
-import { login as apiLogin, register as apiRegister, getMe } from '../api/auth.js';
+import { login as apiLogin, register as apiRegister, getMe, updateMe as apiUpdateMe } from '../api/auth.js';
 import { getCart, setCartItem, clearCart as apiClearCart } from '../api/cart.js';
 import { getWishlist, toggleWishlist as apiToggleWishlist } from '../api/wishlist.js';
 import { getNotifications, markAllRead as apiMarkAllRead } from '../api/notifications.js';
@@ -165,6 +165,28 @@ const StoreContextProvider = ({ children }) => {
     clearAuth();
   }, [clearAuth]);
 
+  const refreshProfile = useCallback(async () => {
+    const activeToken = localStorage.getItem('dd_token') || token;
+    if (!activeToken) return null;
+    const data = await getMe();
+    const me = data.user || data;
+    persistAuth(activeToken, me);
+    return me;
+  }, [token, persistAuth]);
+
+  const updateProfile = useCallback(async (profileData) => {
+    const data = await apiUpdateMe(profileData);
+    const updatedUser = data.user || data;
+    const activeToken = localStorage.getItem('dd_token') || token;
+    const merged = { ...(user || {}), ...updatedUser };
+    if (activeToken) {
+      persistAuth(activeToken, merged);
+    } else {
+      setUser(merged);
+    }
+    return merged;
+  }, [token, user, persistAuth]);
+
   // ── Cart actions (keyed by { menuItemId, size }) ──────────────────────────
   const getCartItemQuantity = useCallback(
     (menuItemId, size = 'regular') => {
@@ -304,6 +326,8 @@ const StoreContextProvider = ({ children }) => {
     login,
     register,
     logout,
+    updateProfile,
+    refreshProfile,
 
     // Login popup
     showLogin,

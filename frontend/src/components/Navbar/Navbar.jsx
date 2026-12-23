@@ -4,6 +4,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import logo from '../../assets/logo.png'
 import notificationIcon from '../../assets/notification.png'
 import { assets } from '../../assets/assets'
+import { imageUrl } from '../../api/client.js'
 import { StoreContext } from '../../context/StoreContext'
 
 const Navbar = () => {
@@ -106,14 +107,14 @@ const Navbar = () => {
         <img
           src={assets.search_icon}
           alt="search"
-          style={{ cursor: 'pointer', width: 45, height: 45 }}
+          style={{ cursor: 'pointer', width: 30, height: 30 }}
           onClick={() => navigate('/cooks')}
         />
 
         {/* Cart icon — shown for guests and customers */}
         {(!isLoggedIn || user?.role === 'customer') && (
           <div className="navbar-search-icon">
-            <Link to='/cart'><img src={assets.basket_icon} alt="cart" style={{ width: 45, height: 45 }} /></Link>
+            <Link to='/cart'><img src={assets.basket_icon} alt="cart" style={{ width: 30, height: 30 }} /></Link>
             {cartCount > 0 && (
               <div
                 className="dot"
@@ -129,7 +130,7 @@ const Navbar = () => {
         {isLoggedIn && (
           <div className="navbar-bell-wrap" ref={notifRef}>
             <button type="button" className="bell-btn" onClick={handleBell} title="Notifications">
-              <img src={notificationIcon} alt="notifications" style={{ width: 45, height: 45, display: 'block' }} />
+              <img src={notificationIcon} alt="notifications" style={{ width: 30, height: 30, display: 'block' }} />
               {unreadCount > 0 && <span className="bell-badge">{unreadCount > 9 ? '9+' : unreadCount}</span>}
             </button>
 
@@ -154,18 +155,60 @@ const Navbar = () => {
         {isLoggedIn ? (
           <div className="navbar-profile" ref={profileRef}>
             <img
-              src={assets.profile_icon}
+              src={user?.avatarUrl ? imageUrl(user.avatarUrl) : assets.profile_icon}
               alt="profile"
               className="profile-icon-img"
               onClick={() => setShowProfileMenu((v) => !v)}
-              style={{ cursor: 'pointer', width: 50 }}
+              onError={(e) => { e.currentTarget.src = assets.profile_icon; }}
             />
             {showProfileMenu && (
               <div className="profile-dropdown">
-                <p className="profile-name">{user?.name}</p>
-                <p style={{ padding: '0 16px 8px', fontSize: 12, color: '#808080', textTransform: 'capitalize' }}>
-                  {user?.role}
-                </p>
+                <div className="profile-dropdown-header">
+                  <img
+                    src={user?.avatarUrl ? imageUrl(user.avatarUrl) : assets.profile_icon}
+                    alt=""
+                    onError={(e) => { e.currentTarget.src = assets.profile_icon; }}
+                  />
+                  <div>
+                    <p className="profile-name">{user?.name}</p>
+                    <p className="profile-role">{user?.role}</p>
+                  </div>
+                </div>
+                <hr />
+                <button type="button" className="profile-menu-item" onClick={() => { setShowProfileMenu(false); navigate('/profile'); }}>
+                  Profile
+                </button>
+                <button type="button" className="profile-menu-item" onClick={() => { setShowProfileMenu(false); navigate('/profile?tab=edit'); }}>
+                  Edit Profile &amp; Settings
+                </button>
+                <button type="button" className="profile-menu-item" onClick={() => { setShowProfileMenu(false); navigate('/profile?tab=addresses'); }}>
+                  My Addresses
+                </button>
+                {user?.role === 'customer' && (
+                  <>
+                    <button type="button" className="profile-menu-item" onClick={() => { setShowProfileMenu(false); navigate('/profile?tab=reviews'); }}>
+                      Reviews
+                    </button>
+                    <button type="button" className="profile-menu-item" onClick={() => { setShowProfileMenu(false); navigate('/orders'); }}>
+                      Order History
+                    </button>
+                  </>
+                )}
+                {user?.role === 'cook' && (
+                  <button type="button" className="profile-menu-item" onClick={() => { setShowProfileMenu(false); navigate('/cook'); }}>
+                    My Kitchen
+                  </button>
+                )}
+                {user?.role === 'delivery' && (
+                  <button type="button" className="profile-menu-item" onClick={() => { setShowProfileMenu(false); navigate('/delivery/pickups'); }}>
+                    Delivery Board
+                  </button>
+                )}
+                {user?.role === 'admin' && (
+                  <button type="button" className="profile-menu-item" onClick={() => { setShowProfileMenu(false); navigate('/admin'); }}>
+                    Admin Dashboard
+                  </button>
+                )}
                 <hr />
                 <button type="button" onClick={handleLogout} className="logout-btn">
                   <img src={assets.logout_icon} alt="logout" style={{ width: 16, marginRight: 6 }} />

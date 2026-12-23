@@ -3,6 +3,7 @@ import './FoodDisplay.css'
 import { StoreContext } from '../../context/StoreContext'
 import FoodItem from '../FoodItem/FoodItem'
 import { imageUrl } from '../../api/client.js'
+import { assets } from '../../assets/assets'
 
 const FoodDisplay = ({ loading, error }) => {
   const { foodList } = useContext(StoreContext);
@@ -26,7 +27,7 @@ const FoodDisplay = ({ loading, error }) => {
               name={item.name}
               description={item.description}
               price={item.price}
-              image={imageUrl(item.image)}
+              image={imageUrl(item.image) || assets.food_1}
               cookId={item.cookId}
               quantityLeft={item.quantityLeft}
             />

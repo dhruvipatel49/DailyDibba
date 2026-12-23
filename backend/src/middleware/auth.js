@@ -20,11 +20,22 @@ export async function authenticate(req, res, next) {
     throw unauthorized('Invalid or expired token');
   }
 
-  const { rows } = await query('SELECT id, name, email, phone, role, is_active FROM users WHERE id = $1', [payload.sub]);
+  const { rows } = await query(
+    'SELECT id, name, email, phone, address, avatar_url, role, is_active FROM users WHERE id = $1',
+    [payload.sub],
+  );
   const user = rows[0];
   if (!user || !user.is_active) throw unauthorized('Account not found or disabled');
 
-  req.user = { id: user.id, name: user.name, email: user.email, phone: user.phone, role: user.role };
+  req.user = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    address: user.address ?? null,
+    avatarUrl: user.avatar_url ?? null,
+    role: user.role,
+  };
   next();
 }
 

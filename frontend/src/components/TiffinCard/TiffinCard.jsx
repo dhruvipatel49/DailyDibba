@@ -23,7 +23,7 @@ const TiffinCard = ({ item }) => {
 
   const resolvedImage = item.image
     ? (item.image.startsWith('http') ? item.image : imageUrl(item.image))
-    : '';
+    : assets.food_1;
 
   return (
     <div className='tiffin-card'>

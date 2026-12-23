@@ -1,26 +1,39 @@
-import React, { useState, useContext } from 'react'
+import React, { useState, useContext, useEffect } from 'react'
 import './PickUp.css'
 import { useNavigate } from 'react-router-dom'
 import { pickup as apiPickup } from '../../api/orders.js'
+import { getAddresses } from '../../api/auth.js'
 import { StoreContext } from '../../context/StoreContext'
 
 const PickUp = () => {
   const navigate = useNavigate();
-  const { showToast, fetchNotifications } = useContext(StoreContext);
+  const { showToast, fetchNotifications, user } = useContext(StoreContext);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [savedAddresses, setSavedAddresses] = useState([]);
 
   // Sender
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useState(user?.phone || '');
 
   // Pickup location
   const [flat, setFlat] = useState('');
-  const [street, setStreet] = useState('');
+  const [street, setStreet] = useState(user?.address || '');
   const [landmark, setLandmark] = useState('');
   const [pincode, setPincode] = useState('');
+
+  useEffect(() => {
+    if (user?.phone) setPhone((prev) => prev || user.phone);
+    if (user?.address) setStreet((prev) => prev || user.address);
+  }, [user]);
+
+  useEffect(() => {
+    getAddresses()
+      .then((res) => setSavedAddresses(res?.addresses || []))
+      .catch(() => {});
+  }, []);
 
   // Schedule
   const [todayStr] = useState(() => new Date().toLocaleDateString('en-CA'));
@@ -101,6 +114,32 @@ const PickUp = () => {
 
           <div className="form-section">
             <h3>Pick Up Location</h3>
+            {savedAddresses.length > 0 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+                {savedAddresses.map((addr) => (
+                  <button
+                    key={addr.id}
+                    type="button"
+                    onClick={() => {
+                      setStreet(addr.line || '');
+                      if (addr.pincode) setPincode(addr.pincode);
+                    }}
+                    style={{
+                      padding: '5px 12px',
+                      fontSize: 12,
+                      borderRadius: 999,
+                      border: '1px solid #fed7aa',
+                      background: '#fff7ed',
+                      color: '#c2410c',
+                      cursor: 'pointer',
+                      fontWeight: 600,
+                    }}
+                  >
+                    Use {addr.label}: {addr.line.slice(0, 26)}{addr.line.length > 26 ? '…' : ''}
+                  </button>
+                ))}
+              </div>
+            )}
             <input type="text" placeholder='Flat / House No. / Building Name' value={flat} onChange={(e) => setFlat(e.target.value)} required />
             <input type="text" placeholder='Street Address / Area' value={street} onChange={(e) => setStreet(e.target.value)} minLength={2} required />
             <div className="multi-fields">

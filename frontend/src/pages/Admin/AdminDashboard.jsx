@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback, useContext } from 'react'
 import { Link } from 'react-router-dom'
 import { getAdminStats, getAdminOrders, patchAdminOrderStatus, getDeliveryPartners, assignOrder } from '../../api/admin.js'
 import { StoreContext } from '../../context/StoreContext'
-import { formatDateTime } from '../../utils/format.js'
+import { formatAddress, formatDateTime } from '../../utils/format.js'
 import AssignPartnerModal from './AssignPartnerModal.jsx'
 
 const STATUSES = ['pending', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'cancelled'];
@@ -172,7 +172,13 @@ const AdminDashboard = () => {
 
                       <td style={{ padding: '16px' }}>
                         <div style={{ fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 2 }}>{o.cookName || '—'}</div>
+                        {o.cookAddress && (
+                          <div style={{ fontSize: 11, color: '#6B7280', marginBottom: 4 }}>{o.cookAddress}</div>
+                        )}
                         <div style={{ fontSize: 12, color: '#6B7280' }}>To: {o.contactName || '—'}</div>
+                        {formatAddress(o.address) && (
+                          <div style={{ fontSize: 11, color: '#6B7280' }}>{formatAddress(o.address)}</div>
+                        )}
                       </td>
 
                       <td style={{ padding: '16px', fontSize: 14, color: o.deliveryPartnerName ? '#374151' : '#9CA3AF' }}>

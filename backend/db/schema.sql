@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS users (
   email         text NOT NULL,
   password_hash text NOT NULL,
   phone         text,
+  address       text,
+  avatar_url    text,
   role          text NOT NULL DEFAULT 'customer'
                 CHECK (role IN ('customer','cook','delivery','admin')),
   is_active     boolean NOT NULL DEFAULT true,
@@ -42,6 +44,7 @@ CREATE INDEX IF NOT EXISTS cook_profiles_city_idx ON cook_profiles (city) WHERE 
 CREATE TABLE IF NOT EXISTS partner_profiles (
   user_id      uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   vehicle_type text,
+  address      text,
   is_available boolean NOT NULL DEFAULT true
 );
 
@@ -177,3 +180,22 @@ CREATE TABLE IF NOT EXISTS notifications (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS notifications_user_idx ON notifications (user_id, created_at DESC);
+
+-- Idempotent column additions for existing databases
+ALTER TABLE users ADD COLUMN IF NOT EXISTS address text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url text;
+ALTER TABLE partner_profiles ADD COLUMN IF NOT EXISTS address text;
+
+-- ───────────── Saved addresses (customers & delivery/pickup reuse) ─────────────
+CREATE TABLE IF NOT EXISTS saved_addresses (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  label      text NOT NULL DEFAULT 'Home',
+  line       text NOT NULL,
+  city       text,
+  state      text,
+  pincode    text,
+  is_default boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS saved_addresses_user_idx ON saved_addresses (user_id, created_at DESC);

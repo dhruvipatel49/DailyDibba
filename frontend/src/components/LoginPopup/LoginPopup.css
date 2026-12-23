@@ -392,6 +392,31 @@
   color: #777777;
 }
 
+.mmt-cuisine-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mmt-cuisine-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #d4d4d4;
+  background: #fafafa;
+  color: #4a4a4a;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.mmt-cuisine-chip.active {
+  border-color: #e25822;
+  background: #fff4ec;
+  color: #d14916;
+}
+
 .mmt-error {
   margin: 12px 0 0;
   font-size: 12.5px;

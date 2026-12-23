@@ -55,6 +55,7 @@ const CookDetails = () => {
 
   const locationText = [cook.area, cook.address, cook.city].filter(Boolean).join(', ');
   const ratingDisplay = Number(cook.rating) > 0 ? cook.rating : 'New';
+  const cuisineText = cook.cuisine || (Array.isArray(cook.cuisines) ? cook.cuisines.join(', ') : '') || 'Homestyle Kitchen';
 
   return (
     <div className='cook-details-page'>
@@ -62,7 +63,7 @@ const CookDetails = () => {
 
       {/* Chef Profile Banner */}
       <div className="cook-banner">
-        <img src={imageUrl(cook.image)} alt={cook.cookName} className="cook-banner-img" />
+        <img src={imageUrl(cook.image) || assets.food_1} alt={cook.cookName} className="cook-banner-img" />
         <div className="cook-banner-info">
           <div className="title-row">
             <h2>{cook.cookName}</h2>
@@ -73,7 +74,7 @@ const CookDetails = () => {
               </span>
             )}
           </div>
-          <p className="cuisine">{cook.cuisine}</p>
+          <p className="cuisine">{cuisineText}</p>
           <p className="address">📍 {locationText || 'Ahmedabad'}</p>
           <div className="rating">
             <p>{ratingDisplay}</p>

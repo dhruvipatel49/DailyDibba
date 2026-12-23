@@ -27,6 +27,7 @@ const ORDER_SELECT = `
          o.cook_id           AS "cookId",
          o.delivery_partner_id AS "deliveryPartnerId",
          COALESCE(cp.kitchen_name, 'DailyDibba Partner') AS "cookName",
+         NULLIF(concat_ws(', ', cp.address_line, cp.area, cp.city), '') AS "cookAddress",
          cp.user_id          AS "cookUserId",
          pu.name             AS "deliveryPartnerName",
          COALESCE((

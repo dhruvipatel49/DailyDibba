@@ -21,12 +21,15 @@ const Icons = {
 };
 
 const DeliveryBoard = ({ kind, title, emptyMessage }) => {
-  const { showToast } = useContext(StoreContext);
+  const { showToast, user, updateProfile } = useContext(StoreContext);
   const [orders, setOrders] = useState([]);
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [updating, setUpdating] = useState({});
+  const [editingAddress, setEditingAddress] = useState(false);
+  const [addressDraft, setAddressDraft] = useState('');
+  const [savingAddress, setSavingAddress] = useState(false);
 
   const fetchData = useCallback(async () => {
     try {
@@ -87,12 +90,61 @@ const DeliveryBoard = ({ kind, title, emptyMessage }) => {
     }
   };
 
+  const handleSavePartnerAddress = async (e) => {
+    e.preventDefault();
+    setSavingAddress(true);
+    try {
+      await updateProfile({ address: addressDraft.trim() });
+      setEditingAddress(false);
+      showToast('Delivery partner address updated.', 'success');
+    } catch (err) {
+      showToast(err.message || 'Could not update address.', 'error');
+    } finally {
+      setSavingAddress(false);
+    }
+  };
+
   const pickupTriggerStatus = kind === 'pickup' ? 'pending' : 'ready';
 
   return (
     <div style={{ maxWidth: 1400, margin: '0 auto', padding: '40px 20px', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 32 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 32 }}>
         <h2 style={{ color: '#111827', margin: 0, fontSize: '1.5rem', fontWeight: 700 }}>{title}</h2>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: 10, padding: '8px 14px', fontSize: 13 }}>
+          <Icons.MapPin />
+          {editingAddress ? (
+            <form onSubmit={handleSavePartnerAddress} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <input
+                type="text"
+                value={addressDraft}
+                onChange={(e) => setAddressDraft(e.target.value)}
+                placeholder="Your base / service address"
+                maxLength={300}
+                style={{ padding: '4px 10px', border: '1px solid #D1D5DB', borderRadius: 6, fontSize: 13, minWidth: 220 }}
+              />
+              <button type="submit" disabled={savingAddress} style={{ padding: '4px 10px', background: '#111827', color: '#fff', border: 'none', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+                {savingAddress ? 'Saving...' : 'Save'}
+              </button>
+              <button type="button" onClick={() => setEditingAddress(false)} disabled={savingAddress} style={{ padding: '4px 8px', background: '#fff', color: '#4B5563', border: '1px solid #D1D5DB', borderRadius: 6, fontSize: 12, cursor: 'pointer' }}>
+                Cancel
+              </button>
+            </form>
+          ) : (
+            <>
+              <span style={{ color: '#374151' }}>{user?.address || 'Base address not set'}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setAddressDraft(user?.address || '');
+                  setEditingAddress(true);
+                }}
+                style={{ background: 'none', border: 'none', color: '#EA580C', fontSize: 12, fontWeight: 600, cursor: 'pointer', padding: 0 }}
+              >
+                {user?.address ? 'Edit' : 'Add'}
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {error && (
@@ -144,7 +196,10 @@ const DeliveryBoard = ({ kind, title, emptyMessage }) => {
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, color: '#4B5563' }}>
                     {a.cookName && (
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Icons.Store /> From: {a.cookName} {a.cookArea ? `(${a.cookArea})` : ''}</span>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <Icons.Store /> From: {a.cookName}
+                        {(a.cookAddress || a.cookArea) ? ` (${a.cookAddress || a.cookArea})` : ''}
+                      </span>
                     )}
                     {a.pickupAddress && (
                       <span style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}><span style={{ marginTop: 2 }}><Icons.MapPin /></span> Pickup: {a.pickupAddress} ({a.pickupDate} - {a.timeSlot})</span>
@@ -242,6 +297,12 @@ const DeliveryBoard = ({ kind, title, emptyMessage }) => {
                   {kind === 'delivery' ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14, color: '#4B5563' }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#111827', fontWeight: 600 }}><Icons.Store /> {o.cookName || '—'}</span>
+                      {o.cookAddress && (
+                        <span style={{ display: 'flex', alignItems: 'flex-start', gap: 8, lineHeight: 1.4 }}>
+                          <span style={{ marginTop: 2 }}><Icons.MapPin /></span>
+                          <span>{o.cookAddress}</span>
+                        </span>
+                      )}
                     </div>
                   ) : (
                     o.pickup && (

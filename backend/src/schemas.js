@@ -19,12 +19,12 @@ export const registerBody = z
     email: z.string().trim().toLowerCase().email().max(254),
     password: z.string().min(8, 'Password must be at least 8 characters').max(72),
     phone: phone.optional(),
+    address: optionalText(300),
     role: z.enum(['customer', 'cook', 'delivery']).default('customer'),
     // cook-only
     kitchenName: trimmed(2, 120).optional(),
     cuisines: z.array(trimmed(1, 50)).max(10).optional(),
     isVeg: z.boolean().optional(),
-    address: optionalText(300),
     area: optionalText(100),
     city: optionalText(100),
     // delivery-only
@@ -42,7 +42,42 @@ export const loginBody = z.object({
 });
 
 export const updateMeBody = z
-  .object({ name: trimmed(2, 100).optional(), phone: phone.optional() })
+  .object({
+    name: trimmed(2, 100).optional(),
+    phone: z.preprocess((v) => (v === '' || v === null ? undefined : v), phone.optional()),
+    address: z.string().trim().max(300).optional(),
+    avatarUrl: z.preprocess(
+      (v) => (v === '' || v === null ? null : v),
+      z.string().trim().max(500).nullable().optional(),
+    ),
+    vehicleType: z.string().trim().max(50).optional(),
+    isAvailable: boolish.optional(),
+  })
+  .refine((v) => Object.keys(v).length > 0, 'Nothing to update');
+
+export const changePasswordBody = z.object({
+  currentPassword: z.string().min(1, 'Current password is required').max(72),
+  newPassword: z.string().min(8, 'New password must be at least 8 characters').max(72),
+});
+
+export const savedAddressBody = z.object({
+  label: trimmed(1, 40).default('Home'),
+  line: trimmed(3, 300),
+  city: optionalText(100),
+  state: optionalText(100),
+  pincode: optionalText(20),
+  isDefault: boolish.default(false),
+});
+
+export const savedAddressPatchBody = z
+  .object({
+    label: trimmed(1, 40).optional(),
+    line: trimmed(3, 300).optional(),
+    city: optionalText(100),
+    state: optionalText(100),
+    pincode: optionalText(20),
+    isDefault: boolish.optional(),
+  })
   .refine((v) => Object.keys(v).length > 0, 'Nothing to update');
 
 // ───────────── Public browsing ─────────────

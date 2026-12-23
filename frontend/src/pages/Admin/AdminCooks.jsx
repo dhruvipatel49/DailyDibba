@@ -99,7 +99,7 @@ const AdminCooks = () => {
             const cuisinesText = Array.isArray(cook.cuisines) && cook.cuisines.length > 0
               ? cook.cuisines.join(', ')
               : 'No cuisines listed';
-            const locationText = [cook.area, cook.city].filter(Boolean).join(', ');
+            const locationText = [cook.address, cook.area, cook.city].filter(Boolean).join(', ');
 
             return (
               <div key={cook.id} style={{

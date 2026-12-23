@@ -1,5 +1,6 @@
 // AssignPartnerModal.jsx
 import React, { useState } from 'react'
+import { formatAddress } from '../../utils/format.js'
 
 const AssignPartnerModal = ({ order, partners, onAssign, onClose }) => {
   const [selectedPartner, setSelectedPartner] = useState('');
@@ -23,7 +24,7 @@ const AssignPartnerModal = ({ order, partners, onAssign, onClose }) => {
 
         {/* Header */}
         <h3 style={{ color: '#111827', margin: '0 0 8px 0', fontSize: 20, fontWeight: 700 }}>Assign Delivery Partner</h3>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 24 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
           <span style={{ fontSize: 14, fontWeight: 600, color: '#374151' }}>
             #{order.orderCode || order.id?.slice(0, 8)}
           </span>
@@ -32,6 +33,17 @@ const AssignPartnerModal = ({ order, partners, onAssign, onClose }) => {
             {order.type === 'pickup' ? 'Home Pickup' : order.cookName}
           </span>
         </div>
+
+        {(order.cookAddress || order.pickup?.pickupAddress || formatAddress(order.address)) && (
+          <div style={{ background: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: 8, padding: '10px 12px', marginBottom: 18, fontSize: 12, color: '#4B5563', display: 'flex', flexDirection: 'column', gap: 4 }}>
+            {(order.cookAddress || order.pickup?.pickupAddress) && (
+              <div><strong>Pickup:</strong> {order.cookAddress || order.pickup?.pickupAddress}</div>
+            )}
+            {formatAddress(order.address) && (
+              <div><strong>Dropoff:</strong> {formatAddress(order.address)}</div>
+            )}
+          </div>
+        )}
 
         {/* Content */}
         {partners.length === 0 ? (
@@ -63,7 +75,7 @@ const AssignPartnerModal = ({ order, partners, onAssign, onClose }) => {
                 const statusLabel = p.isAvailable === false ? ' (Off Duty)' : '';
                 return (
                   <option key={p.id} value={p.id} disabled={p.isAvailable === false}>
-                    {p.name} • {p.activeDeliveries ?? 0} active {statusLabel}
+                    {p.name} • {p.activeDeliveries ?? 0} active{p.address ? ` • ${p.address}` : ''}{statusLabel}
                   </option>
                 );
               })}
