@@ -10,6 +10,12 @@
     background-repeat: no-repeat;
     background-position: center;
     background-size: cover;
+
+    max-height: 80px;
+    /*  sticky navbar */
+    position: sticky;
+    top: 0;
+    z-index: 1000;
 }
 
 .navbar .logo {
@@ -166,9 +172,10 @@
     border: 1px solid #e0e0e0;
     border-radius: 10px;
     box-shadow: 0 4px 20px rgba(0,0,0,0.12);
-    min-width: 180px;
+    min-width: 200px;
     z-index: 1000;
     padding: 10px 0 6px;
+    height: auto;
 }
 
 .profile-dropdown .profile-name {
@@ -195,3 +202,9 @@
 .logout-btn:hover {
     background: #fff4f2 !important;
 }
+/*.notif-item:hover {
+    background: #fff4f2;
+    padding: 10px 14px;
+    border-bottom: 1px solid #f0f0f0;
+    height: 50px;
+}*/

@@ -25,23 +25,27 @@
 /* Updated Grid to perfectly match FoodDisplay.css */
 .cooks-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); /* Matches FoodDisplay column width */
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     margin-top: 30px;
     gap: 30px;
     row-gap: 50px;
+    align-items: stretch; /* Ensures all cards in a row are equal height */
 }
-
 /* Updated Card to perfectly match FoodItem.css */
 .cook-card {
     width: 100%;
     margin: auto;
     background-color: white;
-    border-radius: 15px; /* Matches food item border radius */
-    box-shadow: 0px 0px 10px #00000015; /* Exact shadow from FoodItem */
+    border-radius: 15px;
+    box-shadow: 0px 0px 10px #00000015;
     transition: 0.3s;
-    animation: fadeIn 1s; /* Smooth load-in */
+    animation: fadeIn 1s;
+    
+    /* ADD THESE 3 LINES */
+    display: flex;
+    flex-direction: column;
+    height: 100%; 
 }
-
 .cook-card:hover {
     transform: translateY(-3px); /* Subtler hover effect */
     box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.08);
@@ -77,8 +81,12 @@
 /* Info section padding matches FoodItem */
 .cook-info {
     padding: 20px;
+    
+    /* ADD THESE 3 LINES */
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1; /* Tells the info section to take up remaining space */
 }
-
 .cook-name-rating {
     display: flex;
     justify-content: space-between;
@@ -138,6 +146,9 @@
     font-weight: 600;
     cursor: pointer;
     transition: 0.3s;
+    
+    /* ADD THIS LINE */
+    margin-top: auto; 
 }
 
 .view-menu-btn:hover {
@@ -204,15 +215,27 @@
 }
 
 .cooks-select {
-    padding: 8px 16px;
+    padding: 8px 20px;
     border: 1px solid #e0e0e0;
     border-radius: 50px;
-    background-color: #f9f9f9;
+    background-color: #f2f2f2;
     color: #49557e;
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
     outline: none;
+    /* Remove default arrow for select */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    position: relative;
+    /* Add a new arrow */
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%204%205'%3E%3Cpath%20fill='%2349577e'%20d='M2%205L0%200h4z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 8px 10px;
+
+
 }
 
 .cooks-veg-toggle {

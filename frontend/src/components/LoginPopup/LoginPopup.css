@@ -1,103 +1,595 @@
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap');
+
+/* BACKDROP OVERLAY */
 .login-popup {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 1000;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 56px;
+
+  font-family: 'Lato', -apple-system, BlinkMacSystemFont, sans-serif;
+  animation: mmtFadeIn 0.25s ease;
+}
+
+/* STEPPED TWO-CARD WRAPPER */
+.mmt-modal-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 850px;
+  animation: mmtSlideUp 0.3s ease;
+}
+
+/* FLOATING EXTERNAL CLOSE BUTTON */
+.mmt-close-btn {
+  position: absolute;
+  top: 4px;
+  right: -46px;
+  z-index: 10;
+
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #333333;
+
+  font-size: 24px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.mmt-close-btn:hover {
+  transform: scale(1.06);
+  background: #f5f5f5;
+}
+
+/* LEFT PROMO CAROUSEL CARD (SHORTER, TUCKED BEHIND RIGHT CARD) */
+.mmt-promo-card {
+  position: relative;
+  width: 44%;
+  height: 486px;
+  border-radius: 10px 0 0 10px;
+  overflow: hidden;
+  background: #141210;
+  flex-shrink: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 36px 34px 54px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
+}
+
+.mmt-slide-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 0.65s ease, transform 4.5s ease;
+}
+
+.mmt-slide-bg.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.mmt-slide-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 8, 6, 0.56) 0%,
+    rgba(10, 8, 6, 0.76) 55%,
+    rgba(10, 8, 6, 0.88) 100%
+  );
+  z-index: 1;
+}
+
+/* SLIDE CONTENT */
+.mmt-promo-body {
+  position: relative;
+  z-index: 2;
+  color: #ffffff;
+  animation: mmtContentFade 0.45s ease;
+}
+
+/* Slide style 1 & 4: Framed Box (MakeMyTrip Club slide) */
+.mmt-framed-box {
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(2px);
+  padding: 28px 24px;
+  border-radius: 4px;
+}
+
+.mmt-framed-eyebrow {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 0 0 14px;
+  color: #ffffff;
+}
+
+.mmt-framed-box h2 {
+  font-size: 29px;
+  font-weight: 900;
+  line-height: 1.2;
+  margin: 0;
+  color: #ffffff;
+}
+
+/* Slide style 2 & 3: Offers & Features list */
+.mmt-list-slide h3 {
+  font-size: 22px;
+  font-weight: 900;
+  margin: 0 0 24px;
+  color: #ffffff;
+}
+
+.mmt-perk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mmt-perk-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.mmt-perk-icon {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  color: #ffffff;
+  margin-top: 2px;
+}
+
+.mmt-perk-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.mmt-perk-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mmt-perk-copy strong {
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  color: #ffffff;
+}
+
+.mmt-perk-copy span {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.mmt-feature-text {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #ffffff;
+}
+
+.mmt-coupon-line {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  color: #ffd09b;
+}
+
+/* CAROUSEL CONTROLS AT BOTTOM */
+.mmt-carousel-controls {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.42);
+}
+
+.mmt-carousel-arrow {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 18px;
+  line-height: 1;
+  padding: 0 3px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.mmt-carousel-arrow:hover {
+  color: #ffffff;
+}
+
+.mmt-carousel-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mmt-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.mmt-dot.active {
+  background: #ffffff;
+  transform: scale(1.25);
+}
+
+/* RIGHT WHITE FORM CARD (TALLER, ELEVATED OVER LEFT CARD) */
+.mmt-form-card {
+  position: relative;
+  z-index: 2;
+  width: 58%;
+  min-height: 526px;
+  max-height: calc(92vh - 32px);
+  margin-left: -14px;
+  overflow-y: auto;
+
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 28px 34px 22px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.3);
+}
+
+/* TOP SEGMENTED PILL TABS */
+.mmt-tab-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 5px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  border: 1px solid #f0f0f0;
+  margin-bottom: 24px;
+}
+
+.mmt-tab-switcher button {
+  height: 36px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #4a4a4a;
+
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.mmt-tab-switcher button.active {
+  background: linear-gradient(93deg, #f59436, #e25822);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(226, 88, 34, 0.3);
+}
+
+/* ROLE CHIPS (SIGN UP MODE) */
+.mmt-role-chips {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.mmt-role-chips button {
+  flex: 1;
+  padding: 7px 8px;
+  border-radius: 6px;
+  border: 1px solid #e2e2e2;
+  background: #fafafa;
+  color: #555555;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mmt-role-chips button.active {
+  border-color: #e25822;
+  background: #fff4ec;
+  color: #d14916;
+}
+
+/* FORM & BOXED INPUTS */
+.mmt-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.mmt-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.mmt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mmt-field label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #4a4a4a;
+}
+
+.mmt-field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #d4d4d4;
+  border-radius: 6px;
+  outline: none;
+  background: #ffffff;
+
+  font-family: inherit;
+  font-size: 14px;
+  color: #1f1f1f;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mmt-field input::placeholder {
+  color: #9b9b9b;
+}
+
+.mmt-field input:focus {
+  border-color: #e25822;
+  box-shadow: 0 0 0 3px rgba(226, 88, 34, 0.12);
+}
+
+.mmt-field-note {
+  font-size: 11px;
+  color: #777777;
+}
+
+.mmt-error {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #d93025;
+}
+
+.mmt-condition {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #666666;
+  cursor: pointer;
+}
+
+.mmt-condition input {
+  margin-top: 2px;
+  accent-color: #e25822;
+}
+
+/* PRIMARY PILL CTA */
+.mmt-submit-btn {
+  width: 100%;
+  height: 44px;
+  margin-top: 22px;
+
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(93deg, #f59436, #e25822);
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  cursor: pointer;
+
+  box-shadow: 0 4px 14px rgba(226, 88, 34, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.mmt-submit-btn:hover {
+  filter: brightness(1.03);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(226, 88, 34, 0.36);
+}
+
+.mmt-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* SECONDARY LINK & DIVIDER */
+.mmt-secondary-action {
+  margin-top: 18px;
+  text-align: center;
+}
+
+.mmt-secondary-action button {
+  border: none;
+  background: transparent;
+  color: #e25822;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mmt-secondary-action button:hover {
+  text-decoration: underline;
+}
+
+.mmt-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 14px;
+  font-size: 11.5px;
+  color: #9b9b9b;
+}
+
+.mmt-divider::before,
+.mmt-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e6e6e6;
+}
+
+.mmt-partner-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.mmt-partner-pill {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid #e0e0e0;
+  background: #ffffff;
+  color: #4a4a4a;
+
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.mmt-partner-pill:hover {
+  border-color: #e25822;
+  color: #e25822;
+  background: #fff8f3;
+}
+
+/* LEGAL FOOTER PINNED TO BOTTOM */
+.mmt-legal-footer {
+  margin: auto 0 0;
+  padding-top: 22px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #777777;
+}
+
+.mmt-legal-footer span {
+  color: #e25822;
+  cursor: pointer;
+}
+
+/* ANIMATIONS */
+@keyframes mmtFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes mmtSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mmtContentFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* TABLET: Bring close button inside so it stays on-screen */
+@media (max-width: 960px) {
+  .login-popup {
+    padding: 20px;
+  }
+
+  .mmt-close-btn {
+    top: 12px;
+    right: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    background: #f4f4f4;
+  }
+
+  .mmt-form-card {
+    padding-top: 46px;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 700px) {
+  .login-popup {
+    padding: 12px;
+  }
+
+  .mmt-modal-wrapper {
+    max-width: 420px;
+  }
+
+  .mmt-promo-card {
+    display: none;
+  }
+
+  .mmt-form-card {
     width: 100%;
-    height: 100%;
-    background-color: #00000090;
-    display: grid;
-}
-
-.login-popup-container {
-    place-self: center;
-    width: max(23vw, 330px);
-    color: #808080;
-    background-color: white;
-    display: flex;
-    flex-direction: column;
-    gap: 25px;
-    padding: 25px 30px;
-    border-radius: 8px;
-    font-size: 14px;
-    animation: fadeIn 0.5s;
-}
-
-.login-popup-title {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: black;
-}
-
-.login-popup-title img {
-    width: 16px;
-    cursor: pointer;
-}
-
-.login-popup-inputs {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.login-popup-inputs input {
-    outline: none;
-    border: 1px solid #c9c9c9;
-    padding: 11px 14px;
-    border-radius: 6px;
-    font-size: 14px;
-    color: #262626;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.login-popup-inputs input:focus {
-    border-color: #ff4c24;
-    box-shadow: 0 0 0 3px rgba(255, 76, 36, 0.12);
-}
-
-.login-popup-container button {
-    border: none;
-    padding: 11px 16px;
-    border-radius: 6px;
-    color: white;
-    background-color: #ff4c24;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.login-popup-container button:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-}
-
-.login-popup-condition {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    margin-top: -6px;
-}
-
-.login-popup-condition input {
-    margin-top: 4px;
-}
-
-.login-popup-links {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 4px;
-    line-height: 1.45;
-}
-
-.login-popup-switch {
-    margin-top: 4px;
-    line-height: 1.45;
-}
-
-.login-popup-container p span {
-    color: #ff4c24;
-    font-weight: 500;
-    cursor: pointer;
+    margin-left: 0;
+    min-height: auto;
+    padding: 50px 22px 22px;
+  }
 }
