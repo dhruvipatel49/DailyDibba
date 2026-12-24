@@ -5,6 +5,8 @@ import logo from '../../assets/logo.png'
 import notificationIcon from '../../assets/notification.png'
 import { assets } from '../../assets/assets'
 import { imageUrl } from '../../api/client.js'
+import { getCooks } from '../../api/cooks.js'
+import { getMenu } from '../../api/menu.js'
 import { StoreContext } from '../../context/StoreContext'
 
 const Navbar = () => {
@@ -15,8 +17,14 @@ const Navbar = () => {
 
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showNotifMenu, setShowNotifMenu] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchResults, setSearchResults] = useState({ cooks: [], items: [] });
   const profileRef = useRef(null);
   const notifRef = useRef(null);
+  const searchRef = useRef(null);
+  const searchInputRef = useRef(null);
 
   useEffect(() => {
     const handler = (e) => {
@@ -26,10 +34,67 @@ const Navbar = () => {
       if (notifRef.current && !notifRef.current.contains(e.target)) {
         setShowNotifMenu(false);
       }
+      if (searchRef.current && !searchRef.current.contains(e.target)) {
+        setShowSearch(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setShowSearch(false);
     };
     document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handler);
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, []);
+
+  useEffect(() => {
+    if (showSearch) {
+      setTimeout(() => searchInputRef.current?.focus(), 20);
+    }
+  }, [showSearch]);
+
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (!showSearch || !q) {
+      setSearchResults({ cooks: [], items: [] });
+      setSearchLoading(false);
+      return undefined;
+    }
+
+    let active = true;
+    setSearchLoading(true);
+    const timer = setTimeout(async () => {
+      try {
+        const [cooksRes, menuRes] = await Promise.all([
+          getCooks({ q }),
+          getMenu({ q }),
+        ]);
+        if (!active) return;
+        const cooks = Array.isArray(cooksRes) ? cooksRes : (cooksRes?.cooks || []);
+        const items = Array.isArray(menuRes) ? menuRes : (menuRes?.items || menuRes?.menu || []);
+        setSearchResults({ cooks: cooks.slice(0, 5), items: items.slice(0, 6) });
+      } catch {
+        if (!active) return;
+        setSearchResults({ cooks: [], items: [] });
+      } finally {
+        if (active) setSearchLoading(false);
+      }
+    }, 250);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [searchQuery, showSearch]);
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    setShowSearch(false);
+    navigate(q ? `/cooks?q=${encodeURIComponent(q)}` : '/cooks');
+  };
 
   const handleLogout = () => {
     logout();
@@ -104,12 +169,107 @@ const Navbar = () => {
       </ul>
 
       <div className="navbar-right">
-        <img
-          src={assets.search_icon}
-          alt="search"
-          style={{ cursor: 'pointer', width: 30, height: 30 }}
-          onClick={() => navigate('/cooks')}
-        />
+        <div className="navbar-search-wrap" ref={searchRef}>
+          <button
+            type="button"
+            className="navbar-search-trigger"
+            aria-label="Toggle search"
+            aria-expanded={showSearch}
+            onClick={() => {
+              setShowNotifMenu(false);
+              setShowProfileMenu(false);
+              setShowSearch((v) => !v);
+            }}
+          >
+            <img src={assets.search_icon} alt="search" style={{ width: 28, height: 28, display: 'block' }} />
+          </button>
+
+          {showSearch && (
+            <div className="navbar-search-panel" role="dialog" aria-label="Search cooks and dibbas">
+              <form className="navbar-search-form" onSubmit={handleSearchSubmit}>
+                <img src={assets.search_icon} alt="" className="navbar-search-input-icon" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  className="navbar-search-input"
+                  placeholder="Search cooks, cuisines, areas, or dibbas..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  maxLength={100}
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className="navbar-search-clear"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search"
+                  >
+                    ×
+                  </button>
+                )}
+                <button type="submit" className="navbar-search-submit">Search</button>
+              </form>
+
+              {searchQuery.trim() && (
+                <div className="navbar-search-results">
+                  {searchLoading ? (
+                    <p className="navbar-search-status">Searching...</p>
+                  ) : searchResults.cooks.length === 0 && searchResults.items.length === 0 ? (
+                    <p className="navbar-search-status">No matching cooks or dibbas found.</p>
+                  ) : (
+                    <>
+                      {searchResults.cooks.length > 0 && (
+                        <div className="navbar-search-group">
+                          <p className="navbar-search-heading">Home Cooks</p>
+                          {searchResults.cooks.map((c) => (
+                            <button
+                              key={c.id}
+                              type="button"
+                              className="navbar-search-row"
+                              onClick={() => {
+                                setShowSearch(false);
+                                navigate(`/cooks/${c.id}`);
+                              }}
+                            >
+                              <img src={imageUrl(c.image) || assets.food_1} alt="" onError={(e) => { e.currentTarget.src = assets.food_1; }} />
+                              <div>
+                                <strong>{c.cookName}</strong>
+                                <span>{[c.cuisine, c.area].filter(Boolean).join(' • ') || 'Home Kitchen'}</span>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      {searchResults.items.length > 0 && (
+                        <div className="navbar-search-group">
+                          <p className="navbar-search-heading">Dibbas</p>
+                          {searchResults.items.map((item) => (
+                            <button
+                              key={item.id}
+                              type="button"
+                              className="navbar-search-row"
+                              onClick={() => {
+                                setShowSearch(false);
+                                navigate(`/cooks/${item.cookId}`);
+                              }}
+                            >
+                              <img src={imageUrl(item.image) || assets.food_1} alt="" onError={(e) => { e.currentTarget.src = assets.food_1; }} />
+                              <div>
+                                <strong>{item.name}</strong>
+                                <span>₹{item.price} • {item.cookName}</span>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* Cart icon — shown for guests and customers */}
         {(!isLoggedIn || user?.role === 'customer') && (

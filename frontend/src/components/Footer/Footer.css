@@ -78,14 +78,6 @@
 
 @media (max-width: 767px) {
     .footer {
-        padding: 36px 20px 24px;
-        margin-top: 32px;
-        gap: 16px;
-    }
-
-    .footer-content {
-        display: flex;
-        flex-direction: column;
-        gap: 24px;
+        display: none;
     }
 }

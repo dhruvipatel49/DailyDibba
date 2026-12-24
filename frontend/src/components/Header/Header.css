@@ -89,9 +89,7 @@
     }
 
     .header-contents p {
-        font-size: 13px;
-        line-height: 1.4;
-        max-width: 95%;
+        display: none;
     }
 
     .header-contents button {

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import './Cooks.css'
 import { assets } from '../../assets/assets'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getCooks } from '../../api/cooks.js'
 import { imageUrl } from '../../api/client.js'
 
@@ -9,6 +9,11 @@ const FILTER_CHIPS = ['All', 'Pure Veg', 'Gujarati', 'Punjabi', 'South Indian', 
 const CUISINE_OPTIONS = ['Gujarati', 'Punjabi', 'South Indian', 'Jain', 'Diet Food', 'North Indian', 'Swaminarayan', 'Healthy'];
 
 const Cooks = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialQ = searchParams.get('q') || '';
+
+  const [searchInput, setSearchInput] = useState(initialQ);
+  const [debouncedQ, setDebouncedQ] = useState(initialQ);
   const [vegFilter, setVegFilter] = useState('all'); // 'all' | 'veg' | 'nonveg'
   const [cuisine, setCuisine] = useState('');
   const [under100, setUnder100] = useState(false);
@@ -17,6 +22,27 @@ const Cooks = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const urlQ = searchParams.get('q') || '';
+    setSearchInput(urlQ);
+    setDebouncedQ(urlQ);
+  }, [searchParams]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const trimmed = searchInput.trim();
+      setDebouncedQ(trimmed);
+      const currentQ = searchParams.get('q') || '';
+      if (trimmed !== currentQ) {
+        const next = new URLSearchParams(searchParams);
+        if (trimmed) next.set('q', trimmed);
+        else next.delete('q');
+        setSearchParams(next, { replace: true });
+      }
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchInput, searchParams, setSearchParams]);
 
   useEffect(() => {
     let active = true;
@@ -28,6 +54,7 @@ const Cooks = () => {
     if (vegFilter === 'nonveg') params.veg = false;
     if (cuisine) params.cuisine = cuisine;
     if (under100) params.maxPrice = 100;
+    if (debouncedQ) params.q = debouncedQ;
 
     getCooks(params)
       .then((data) => {
@@ -45,13 +72,14 @@ const Cooks = () => {
       });
 
     return () => { active = false; };
-  }, [vegFilter, cuisine, under100]);
+  }, [vegFilter, cuisine, under100, debouncedQ]);
 
   const handleChipClick = (chip) => {
     if (chip === 'All') {
       setVegFilter('all');
       setCuisine('');
       setUnder100(false);
+      setSearchInput('');
     } else if (chip === 'Pure Veg') {
       setVegFilter((prev) => (prev === 'veg' ? 'all' : 'veg'));
     } else {
@@ -60,7 +88,7 @@ const Cooks = () => {
   };
 
   const isChipActive = (chip) => {
-    if (chip === 'All') return vegFilter === 'all' && !cuisine && !under100;
+    if (chip === 'All') return vegFilter === 'all' && !cuisine && !under100 && !debouncedQ;
     if (chip === 'Pure Veg') return vegFilter === 'veg';
     return cuisine === chip;
   };
@@ -71,6 +99,35 @@ const Cooks = () => {
         <h2>Our Local Home Chefs</h2>
         <p>Discover the talented home cooks in your neighborhood crafting delicious, healthy, and hygienic daily dibbas.</p>
       </div>
+
+      {/* Responsive Search Bar */}
+      <form
+        className="cooks-search-bar"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setDebouncedQ(searchInput.trim());
+        }}
+      >
+        <img src={assets.search_icon} alt="" className="cooks-search-icon" />
+        <input
+          type="text"
+          placeholder="Search cooks, cuisines, or area..."
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          maxLength={100}
+          aria-label="Search cooks, cuisines, or area"
+        />
+        {searchInput && (
+          <button
+            type="button"
+            className="cooks-search-clear"
+            onClick={() => setSearchInput('')}
+            aria-label="Clear search"
+          >
+            ×
+          </button>
+        )}
+      </form>
 
       {/* Filter Chips */}
       <div className="cooks-filter-bar">
