@@ -35,10 +35,7 @@ const ExploreMenu = ({ category, setCategory }) => {
   return (
     <div className='explore-menu' id='explore-menu'>
       <h1>Explore our dibbas</h1>
-      <p className='explore-menu-text'>
-        Choose from a diverse menu featuring a delectable array of home-cooked meals. Our mission is to satisfy
-        your cravings with healthy and hygienic daily dibbas.
-      </p>
+      
 
       {loading ? (
         <p style={{ color: '#808080', padding: '16px 0' }}>Loading categories…</p>
@@ -64,7 +61,7 @@ const ExploreMenu = ({ category, setCategory }) => {
           ))}
         </div>
       )}
-      <hr />
+      
     </div>
   );
 };
