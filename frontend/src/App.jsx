@@ -12,6 +12,7 @@ import Wishlist from './pages/Wishlist/Wishlist'
 import Profile from './pages/Profile/Profile'
 import Footer from './components/Footer/Footer'
 import LoginPopup from './components/LoginPopup/LoginPopup'
+import MobileBottomNav from './components/MobileBottomNav/MobileBottomNav'
 import { StoreContext } from './context/StoreContext'
 
 // Role-specific portals — lazy loaded
@@ -106,6 +107,7 @@ const App = () => {
         </Suspense>
       </div>
       <Footer />
+      <MobileBottomNav />
     </>
   );
 };

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react'
 import { Link } from 'react-router-dom'
+import './CookPortal.css'
 import { StoreContext } from '../../context/StoreContext'
 import { getCookStats, getCookOrders, getCookProfile, updateCookProfile } from '../../api/cook-portal.js'
 import { uploadImage } from '../../api/uploads.js'
@@ -150,15 +151,15 @@ const CookPortal = () => {
   };
 
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto', padding: '32px 20px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
+    <div className="cook-portal-page">
+      <div className="cook-portal-header">
         <div>
           <h2 style={{ color: '#49557e', marginBottom: 4 }}>
             {profile?.kitchenName || `Welcome, ${user?.name}`}
           </h2>
           <p style={{ color: '#808080', fontSize: 14 }}>Your kitchen dashboard</p>
         </div>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+        <div className="cook-portal-actions">
           {profile && (
             <button
               type="button"
@@ -206,7 +207,7 @@ const CookPortal = () => {
       ) : (
         <>
           {stats && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16, marginBottom: 32 }}>
+            <div className="cook-stats-grid">
               {[
                 { label: 'Active Orders', val: stats.activeOrders ?? 0 },
                 { label: 'Delivered Today', val: stats.deliveredToday ?? 0 },
@@ -222,7 +223,7 @@ const CookPortal = () => {
           )}
 
           {/* Kitchen Profile & Photo Editor */}
-          <form onSubmit={handleProfileSave} style={{ background: '#fff', border: '1px solid #eee', borderRadius: 12, padding: 24, marginBottom: 36, boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
+          <form onSubmit={handleProfileSave} className="cook-profile-card">
             <h3 style={{ color: '#49557e', marginBottom: 16 }}>Kitchen Profile &amp; Photo</h3>
             <div style={{ display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap', marginBottom: 16 }}>
               <img
@@ -239,7 +240,7 @@ const CookPortal = () => {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+            <div className="cook-profile-fields">
               <input
                 style={inputStyle}
                 type="text"
@@ -342,8 +343,8 @@ const CookPortal = () => {
           {recentOrders.length === 0 ? (
             <p style={{ color: '#808080' }}>No past orders yet.</p>
           ) : (
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+            <div className="cook-past-table-wrap" style={{ overflowX: 'auto' }}>
+              <table className="cook-past-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
                 <thead>
                   <tr style={{ background: '#f9f9f9', borderBottom: '2px solid #eee' }}>
                     <th style={{ padding: '10px', textAlign: 'left' }}>Order</th>
@@ -357,14 +358,14 @@ const CookPortal = () => {
                 <tbody>
                   {recentOrders.map((o) => (
                     <tr key={o.id} style={{ borderBottom: '1px solid #f0f0f0' }}>
-                      <td style={{ padding: '10px', fontWeight: 600 }}>#{o.orderCode || o.id?.slice(0, 8)}</td>
-                      <td style={{ padding: '10px' }}>{o.contactName || '—'}</td>
-                      <td style={{ padding: '10px' }}>
+                      <td data-label="Order" style={{ padding: '10px', fontWeight: 600 }}>#{o.orderCode || o.id?.slice(0, 8)}</td>
+                      <td data-label="Customer" style={{ padding: '10px' }}>{o.contactName || '—'}</td>
+                      <td data-label="Items" style={{ padding: '10px' }}>
                         {(o.items || []).map((i) => `${i.name} × ${i.quantity}`).join(', ')}
                       </td>
-                      <td style={{ padding: '10px' }}>₹{o.totalAmount}</td>
-                      <td style={{ padding: '10px', color: '#808080' }}>{formatDateTime(o.placedAt)}</td>
-                      <td style={{ padding: '10px' }}>
+                      <td data-label="Amount" style={{ padding: '10px' }}>₹{o.totalAmount}</td>
+                      <td data-label="Date" style={{ padding: '10px', color: '#808080' }}>{formatDateTime(o.placedAt)}</td>
+                      <td data-label="Status" style={{ padding: '10px' }}>
                         <span style={{ color: o.status === 'delivered' ? '#28a745' : '#e53e3e', fontWeight: 600 }}>
                           {o.statusLabel || o.status}
                         </span>

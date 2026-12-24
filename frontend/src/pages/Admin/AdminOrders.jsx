@@ -1,5 +1,6 @@
 // AdminOrders.jsx
 import React, { useState, useEffect, useCallback, useContext } from 'react'
+import './AdminPortal.css'
 import { getAdminOrders, patchAdminOrderStatus, getDeliveryPartners, assignOrder } from '../../api/admin.js'
 import { StoreContext } from '../../context/StoreContext'
 import { formatAddress, formatDateTime } from '../../utils/format.js'
@@ -75,12 +76,12 @@ const AdminOrders = () => {
   };
 
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto', padding: '40px 20px', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 32, flexWrap: 'wrap', gap: 16 }}>
+    <div className="admin-wide-page">
+      <div className="admin-page-header">
         <h2 style={{ color: '#111827', margin: 0, fontSize: '1.5rem', fontWeight: 700 }}>All Global Orders</h2>
 
         {/* Custom Styled Select Dropdown */}
-        <div style={{ position: 'relative' }}>
+        <div className="admin-orders-filter" style={{ position: 'relative' }}>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -118,9 +119,9 @@ const AdminOrders = () => {
           No orders found matching this filter.
         </div>
       ) : (
-        <div style={{ background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 12, overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.02)' }}>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+        <div className="admin-table-shell">
+          <div className="admin-table-scroll">
+            <table className="admin-table">
               <thead>
                 <tr style={{ background: '#F9FAFB', borderBottom: '1px solid #E5E7EB' }}>
                   {['Order ID', 'Type', 'Entity', 'Partner', 'Amount', 'Date', 'Status', 'Override', 'Assign'].map((h) => (
@@ -134,11 +135,11 @@ const AdminOrders = () => {
                   return (
                     <tr key={o.id} style={{ borderBottom: '1px solid #F3F4F6', ':hover': { backgroundColor: '#F9FAFB' } }}>
 
-                      <td style={{ padding: '16px', fontSize: 14, fontWeight: 600, color: '#111827' }}>
+                      <td data-label="Order ID" style={{ padding: '16px', fontSize: 14, fontWeight: 600, color: '#111827' }}>
                         #{o.orderCode || o.id?.slice(0, 8)}
                       </td>
 
-                      <td style={{ padding: '16px' }}>
+                      <td data-label="Type" style={{ padding: '16px' }}>
                         <span style={{
                           fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.02em',
                           background: o.type === 'pickup' ? '#FFFBEB' : '#F3F4F6',
@@ -150,7 +151,7 @@ const AdminOrders = () => {
                       </td>
 
                       {/* Combined Cook & Customer column to save space */}
-                      <td style={{ padding: '16px' }}>
+                      <td data-label="Entity" style={{ padding: '16px' }}>
                         <div style={{ fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 2 }}>{o.cookName || '—'}</div>
                         {o.cookAddress && (
                           <div style={{ fontSize: 11, color: '#6B7280', marginBottom: 4 }}>{o.cookAddress}</div>
@@ -161,19 +162,19 @@ const AdminOrders = () => {
                         )}
                       </td>
 
-                      <td style={{ padding: '16px', fontSize: 14, color: o.deliveryPartnerName ? '#374151' : '#9CA3AF' }}>
+                      <td data-label="Partner" style={{ padding: '16px', fontSize: 14, color: o.deliveryPartnerName ? '#374151' : '#9CA3AF' }}>
                         {o.deliveryPartnerName || 'Unassigned'}
                       </td>
 
-                      <td style={{ padding: '16px', fontSize: 14, fontWeight: 600, color: '#111827' }}>
+                      <td data-label="Amount" style={{ padding: '16px', fontSize: 14, fontWeight: 600, color: '#111827' }}>
                         ₹{o.totalAmount}
                       </td>
 
-                      <td style={{ padding: '16px', fontSize: 13, color: '#6B7280' }}>
+                      <td data-label="Date" style={{ padding: '16px', fontSize: 13, color: '#6B7280' }}>
                         {formatDateTime(o.placedAt).replace(', ', '\n')}
                       </td>
 
-                      <td style={{ padding: '16px' }}>
+                      <td data-label="Status" style={{ padding: '16px' }}>
                         <span style={{
                           fontSize: 12, fontWeight: 600,
                           background: isTerminal ? '#F3F4F6' : '#FEF2F2',
@@ -184,7 +185,7 @@ const AdminOrders = () => {
                         </span>
                       </td>
 
-                      <td style={{ padding: '16px' }}>
+                      <td data-label="Override" style={{ padding: '16px' }}>
                         <select
                           value=""
                           onChange={(e) => { if (e.target.value) handleStatus(o.id, e.target.value); }}
@@ -198,7 +199,7 @@ const AdminOrders = () => {
                         </select>
                       </td>
 
-                      <td style={{ padding: '16px' }}>
+                      <td data-label="Assign" style={{ padding: '16px' }}>
                         {!isTerminal && (
                           <button
                             type="button"

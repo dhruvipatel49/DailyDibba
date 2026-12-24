@@ -1,6 +1,7 @@
 // AdminDashboard.jsx
 import React, { useState, useEffect, useCallback, useContext } from 'react'
 import { Link } from 'react-router-dom'
+import './AdminPortal.css'
 import { getAdminStats, getAdminOrders, patchAdminOrderStatus, getDeliveryPartners, assignOrder } from '../../api/admin.js'
 import { StoreContext } from '../../context/StoreContext'
 import { formatAddress, formatDateTime } from '../../utils/format.js'
@@ -85,12 +86,12 @@ const AdminDashboard = () => {
   ] : [];
 
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto', padding: '40px 20px', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+    <div className="admin-dashboard-page">
 
       {/* Header & Nav */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 32 }}>
+      <div className="admin-page-header">
         <h2 style={{ color: '#111827', margin: 0, fontSize: '1.5rem', fontWeight: 700 }}>Admin Dashboard</h2>
-        <div style={{ display: 'flex', gap: 12 }}>
+        <div className="admin-nav-actions">
           <Link to="/admin/cooks" style={{
             padding: '10px 20px', borderRadius: 8, background: '#FFFFFF', color: '#111827',
             border: '1px solid #E5E7EB', fontSize: 14, fontWeight: 600, textDecoration: 'none',
@@ -120,12 +121,9 @@ const AdminDashboard = () => {
 
       {/* KPI Grid */}
       {statCards.length > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, marginBottom: 48 }}>
+        <div className="admin-kpi-grid">
           {statCards.map((c) => (
-            <div key={c.label} style={{
-              background: c.bg, border: '1px solid #E5E7EB', borderRadius: 16, padding: '24px',
-              boxShadow: '0 1px 2px rgba(0,0,0,0.02)', display: 'flex', flexDirection: 'column'
-            }}>
+            <div key={c.label} className="admin-kpi-card" style={{ background: c.bg }}>
               <span style={{ fontSize: 14, color: '#6B7280', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>
                 {c.label}
               </span>
@@ -147,9 +145,9 @@ const AdminDashboard = () => {
           No recent orders found.
         </div>
       ) : (
-        <div style={{ background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 12, overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.02)' }}>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+        <div className="admin-table-shell">
+          <div className="admin-table-scroll">
+            <table className="admin-table">
               <thead>
                 <tr style={{ background: '#F9FAFB', borderBottom: '1px solid #E5E7EB' }}>
                   {['Order', 'Entity', 'Partner', 'Amount', 'Status', 'Date', 'Action'].map((h) => (
@@ -163,14 +161,14 @@ const AdminDashboard = () => {
                   return (
                     <tr key={o.id} style={{ borderBottom: '1px solid #F3F4F6', ':hover': { backgroundColor: '#F9FAFB' } }}>
 
-                      <td style={{ padding: '16px' }}>
+                      <td data-label="Order" style={{ padding: '16px' }}>
                         <div style={{ fontSize: 14, fontWeight: 600, color: '#111827', marginBottom: 4 }}>#{o.orderCode || o.id?.slice(0, 8)}</div>
                         <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.02em', background: o.type === 'pickup' ? '#FFFBEB' : '#F3F4F6', color: o.type === 'pickup' ? '#B45309' : '#4B5563', padding: '2px 6px', borderRadius: 4 }}>
                           {o.type}
                         </span>
                       </td>
 
-                      <td style={{ padding: '16px' }}>
+                      <td data-label="Entity" style={{ padding: '16px' }}>
                         <div style={{ fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 2 }}>{o.cookName || '—'}</div>
                         {o.cookAddress && (
                           <div style={{ fontSize: 11, color: '#6B7280', marginBottom: 4 }}>{o.cookAddress}</div>
@@ -181,15 +179,15 @@ const AdminDashboard = () => {
                         )}
                       </td>
 
-                      <td style={{ padding: '16px', fontSize: 14, color: o.deliveryPartnerName ? '#374151' : '#9CA3AF' }}>
+                      <td data-label="Partner" style={{ padding: '16px', fontSize: 14, color: o.deliveryPartnerName ? '#374151' : '#9CA3AF' }}>
                         {o.deliveryPartnerName || 'Unassigned'}
                       </td>
 
-                      <td style={{ padding: '16px', fontSize: 14, fontWeight: 600, color: '#111827' }}>
+                      <td data-label="Amount" style={{ padding: '16px', fontSize: 14, fontWeight: 600, color: '#111827' }}>
                         ₹{o.totalAmount}
                       </td>
 
-                      <td style={{ padding: '16px' }}>
+                      <td data-label="Status" style={{ padding: '16px' }}>
                         <select
                           value={o.status}
                           onChange={(e) => handleStatus(o.id, e.target.value)}
@@ -200,11 +198,11 @@ const AdminDashboard = () => {
                         </select>
                       </td>
 
-                      <td style={{ padding: '16px', fontSize: 13, color: '#6B7280' }}>
+                      <td data-label="Date" style={{ padding: '16px', fontSize: 13, color: '#6B7280' }}>
                         {formatDateTime(o.placedAt).replace(', ', '\n')}
                       </td>
 
-                      <td style={{ padding: '16px' }}>
+                      <td data-label="Action" style={{ padding: '16px' }}>
                         {!isTerminal && (
                           <button
                             type="button"

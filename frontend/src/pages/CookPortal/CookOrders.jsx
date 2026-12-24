@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useContext } from 'react'
+import './CookPortal.css'
 import { getCookOrders, updateCookOrderStatus } from '../../api/cook-portal.js'
 import { StoreContext } from '../../context/StoreContext'
 import { formatAddress, formatDateTime } from '../../utils/format.js'
@@ -75,7 +76,7 @@ const CookOrders = () => {
   };
 
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto', padding: '40px 20px', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+    <div className="cook-orders-page">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <h2 style={{ color: '#111827', margin: 0, fontSize: '1.5rem', fontWeight: 700 }}>Active Order Queue</h2>
       </div>
@@ -107,7 +108,7 @@ const CookOrders = () => {
                 overflow: 'hidden'
               }}>
                 {/* Card Header */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', borderBottom: '1px solid #F3F4F6', background: '#FAFAFA' }}>
+                <div className="cook-order-header">
                   <div>
                     <h3 style={{ margin: '0 0 4px 0', fontSize: 16, fontWeight: 700, color: '#111827' }}>
                       Order #{order.orderCode || order.id?.slice(0, 8)}
@@ -132,7 +133,7 @@ const CookOrders = () => {
                 </div>
 
                 {/* Card Body */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 24, padding: 24 }}>
+                <div className="cook-order-body">
 
                   {/* Customer Info Column */}
                   <div>
@@ -173,7 +174,7 @@ const CookOrders = () => {
 
                 {/* Card Footer Actions */}
                 {actions.length > 0 && (
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, padding: '16px 24px', borderTop: '1px solid #F3F4F6', background: '#FAFAFA' }}>
+                  <div className="cook-order-footer">
                     {actions.map(({ next, label, type }) => {
                       const isDanger = type === 'danger';
                       const isPrimary = type === 'primary';

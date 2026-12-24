@@ -39,6 +39,10 @@ const Cart = () => {
 
   return (
     <div className='cart'>
+      <div className="mobile-back-bar">
+        <button type="button" className="mobile-back-btn" onClick={() => navigate(-1)} aria-label="Go back">←</button>
+        <h2 className="mobile-back-title">Your cart</h2>
+      </div>
       <div className="cart-items">
         <div className="cart-items-title">
           <p>Items</p>

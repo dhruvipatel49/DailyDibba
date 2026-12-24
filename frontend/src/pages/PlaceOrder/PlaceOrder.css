@@ -76,3 +76,38 @@
     transform: translateY(-2px);
     box-shadow: 0px 6px 15px rgba(255, 76, 36, 0.4);
 }
+
+@media (max-width: 767px) {
+    .place-order {
+        flex-direction: column;
+        margin-top: 8px;
+        padding: 12px 16px 24px;
+        gap: 24px;
+    }
+
+    .place-order-left,
+    .place-order-right {
+        max-width: 100%;
+    }
+
+    .place-order-left .title {
+        font-size: 22px;
+        margin-bottom: 16px;
+    }
+
+    .place-order-left .multi-fields {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .place-order .cart-total {
+        padding: 20px;
+        border-radius: 14px;
+    }
+
+    .place-order .cart-total button {
+        width: 100%;
+        max-width: 100%;
+        margin-top: 16px;
+    }
+}

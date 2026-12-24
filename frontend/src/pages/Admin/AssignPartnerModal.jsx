@@ -1,5 +1,6 @@
 // AssignPartnerModal.jsx
 import React, { useState } from 'react'
+import './AdminPortal.css'
 import { formatAddress } from '../../utils/format.js'
 
 const AssignPartnerModal = ({ order, partners, onAssign, onClose }) => {
@@ -20,7 +21,7 @@ const AssignPartnerModal = ({ order, partners, onAssign, onClose }) => {
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(17, 24, 39, 0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}>
-      <div style={{ background: '#fff', borderRadius: 16, padding: '32px', minWidth: 360, maxWidth: 550, width: '100%', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)' }}>
+      <div className="assign-modal-card">
 
         {/* Header */}
         <h3 style={{ color: '#111827', margin: '0 0 8px 0', fontSize: 20, fontWeight: 700 }}>Assign Delivery Partner</h3>

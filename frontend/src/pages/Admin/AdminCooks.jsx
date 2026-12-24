@@ -1,5 +1,6 @@
 // AdminCooks.jsx
 import React, { useState, useEffect, useCallback, useContext } from 'react'
+import './AdminPortal.css'
 import { getAdminCooks, patchAdminCook } from '../../api/admin.js'
 import { StoreContext } from '../../context/StoreContext'
 
@@ -51,8 +52,8 @@ const AdminCooks = () => {
   };
 
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto', padding: '40px 20px', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 32 }}>
+    <div className="admin-wide-page">
+      <div className="admin-page-header">
         <h2 style={{ color: '#111827', margin: 0, fontSize: '1.5rem', fontWeight: 700 }}>Cook Approvals</h2>
 
         {/* Styled Toggle Switch for Show All */}
@@ -102,17 +103,7 @@ const AdminCooks = () => {
             const locationText = [cook.address, cook.area, cook.city].filter(Boolean).join(', ');
 
             return (
-              <div key={cook.id} style={{
-                background: '#fff',
-                border: '1px solid #E5E7EB',
-                borderRadius: 16,
-                padding: '24px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 24,
-                boxShadow: '0 2px 4px rgba(0,0,0,0.02)'
-              }}>
+              <div key={cook.id} className="admin-cook-card">
                 <div style={{ flex: 1 }}>
 
                   {/* Top row: Name & Badge */}
@@ -162,7 +153,7 @@ const AdminCooks = () => {
                 </div>
 
                 {/* Action Buttons */}
-                <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+                <div className="admin-cook-actions">
                   {!cook.isApproved ? (
                     <button
                       type="button"

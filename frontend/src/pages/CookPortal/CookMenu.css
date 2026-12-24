@@ -1,3 +1,9 @@
+.cook-menu-page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
 .cook-menu-form {
   background: #ffffff;
   border: 1px solid #eeeeee;
@@ -48,8 +54,52 @@
   border-radius: 4px;
 }
 
+.cook-menu-item-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+
+.cook-menu-item-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
 @media (max-width: 640px) {
   .cook-form-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .cook-menu-page {
+    padding: 14px 16px 24px;
+  }
+
+  .cook-menu-form {
+    padding: 16px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+  }
+
+  .cook-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cook-menu-item-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .cook-menu-item-actions {
+    width: 100%;
   }
 }

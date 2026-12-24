@@ -598,7 +598,7 @@
 }
 
 /* MOBILE */
-@media (max-width: 700px) {
+@media (max-width: 767px) {
   .login-popup {
     padding: 12px;
   }
@@ -615,6 +615,17 @@
     width: 100%;
     margin-left: 0;
     min-height: auto;
-    padding: 50px 22px 22px;
+    border-radius: 16px;
+    padding: 48px 20px 22px;
+  }
+
+  .mmt-partner-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mmt-partner-pill {
+    width: 100%;
+    padding: 11px 16px;
   }
 }

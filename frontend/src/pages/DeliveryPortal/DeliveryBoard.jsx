@@ -1,5 +1,6 @@
 // DeliveryBoard.jsx
 import React, { useState, useEffect, useCallback, useContext } from 'react'
+import './DeliveryBoard.css'
 import {
   getDeliveries,
   updateDeliveryStatus,
@@ -107,20 +108,20 @@ const DeliveryBoard = ({ kind, title, emptyMessage }) => {
   const pickupTriggerStatus = kind === 'pickup' ? 'pending' : 'ready';
 
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto', padding: '40px 20px', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 32 }}>
+    <div className="delivery-board-page">
+      <div className="delivery-board-header">
         <h2 style={{ color: '#111827', margin: 0, fontSize: '1.5rem', fontWeight: 700 }}>{title}</h2>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: 10, padding: '8px 14px', fontSize: 13 }}>
+        <div className="delivery-address-bar">
           <Icons.MapPin />
           {editingAddress ? (
-            <form onSubmit={handleSavePartnerAddress} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <form onSubmit={handleSavePartnerAddress} className="delivery-address-form">
               <input
                 type="text"
+                className="delivery-address-input"
                 value={addressDraft}
                 onChange={(e) => setAddressDraft(e.target.value)}
                 placeholder="Your base / service address"
                 maxLength={300}
-                style={{ padding: '4px 10px', border: '1px solid #D1D5DB', borderRadius: 6, fontSize: 13, minWidth: 220 }}
               />
               <button type="submit" disabled={savingAddress} style={{ padding: '4px 10px', background: '#111827', color: '#fff', border: 'none', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
                 {savingAddress ? 'Saving...' : 'Save'}
@@ -163,18 +164,7 @@ const DeliveryBoard = ({ kind, title, emptyMessage }) => {
             {assignments.map((a) => (
               <div
                 key={a.id}
-                style={{
-                  background: '#ffffffff',
-                  border: '1px solid #d8d8d2ff',
-                  borderRadius: 12,
-                  padding: '16px 20px',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: 16,
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
-                }}
+                className="delivery-assign-card"
               >
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
@@ -214,7 +204,7 @@ const DeliveryBoard = ({ kind, title, emptyMessage }) => {
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', gap: 8 }}>
+                <div className="delivery-assign-actions">
                   <button
                     type="button"
                     onClick={() => handleAssignment(a.id, 'decline')}
@@ -259,7 +249,7 @@ const DeliveryBoard = ({ kind, title, emptyMessage }) => {
               }}
             >
               {/* Header */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', borderBottom: '1px solid #F3F4F6', background: '#FAFAFA' }}>
+              <div className="delivery-order-header">
                 <div>
                   <h3 style={{ margin: '0 0 4px 0', fontSize: 16, fontWeight: 700, color: '#111827' }}>
                     #{o.orderCode || o.id?.slice(0, 8)}
@@ -287,7 +277,7 @@ const DeliveryBoard = ({ kind, title, emptyMessage }) => {
               </div>
 
               {/* Body */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24, padding: '20px 24px' }}>
+              <div className="delivery-order-body">
 
                 {/* Section A: Pickup Info */}
                 <div>
@@ -351,7 +341,7 @@ const DeliveryBoard = ({ kind, title, emptyMessage }) => {
 
               {/* Footer Actions */}
               {(o.status === pickupTriggerStatus || o.status === 'out_for_delivery') && (
-                <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '16px 24px', borderTop: '1px solid #F3F4F6', background: '#FAFAFA' }}>
+                <div className="delivery-order-footer">
                   {o.status === pickupTriggerStatus && (
                     <button
                       type="button"

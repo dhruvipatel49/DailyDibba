@@ -1,0 +1,191 @@
+.cook-portal-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+.cook-portal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cook-portal-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.cook-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.cook-profile-card {
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 36px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.cook-profile-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.cook-past-order-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.cook-orders-page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.cook-order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid #F3F4F6;
+  background: #FAFAFA;
+}
+
+.cook-order-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  padding: 24px;
+}
+
+.cook-order-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid #F3F4F6;
+  background: #FAFAFA;
+}
+
+@media (max-width: 767px) {
+  .cook-portal-page,
+  .cook-orders-page {
+    padding: 14px 16px 24px;
+  }
+
+  .cook-portal-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .cook-portal-actions > * {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  .cook-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .cook-profile-card {
+    padding: 16px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+  }
+
+  .cook-profile-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .cook-past-order-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    border-radius: 14px;
+  }
+
+  .cook-order-header {
+    padding: 14px 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cook-order-body {
+    grid-template-columns: 1fr;
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .cook-order-footer {
+    padding: 14px 16px;
+    flex-direction: column;
+  }
+
+  .cook-order-footer button {
+    width: 100%;
+    padding: 12px 16px;
+  }
+
+  .cook-past-table-wrap {
+    overflow-x: visible !important;
+  }
+
+  .cook-past-table,
+  .cook-past-table tbody,
+  .cook-past-table tr,
+  .cook-past-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .cook-past-table thead {
+    display: none;
+  }
+
+  .cook-past-table tr {
+    background: #ffffff;
+    border: 1px solid #eeeeee;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+  }
+
+  .cook-past-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 5px 0 !important;
+    text-align: right;
+  }
+
+  .cook-past-table td::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #6b7280;
+    text-align: left;
+    flex-shrink: 0;
+  }
+}

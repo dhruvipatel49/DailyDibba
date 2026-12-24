@@ -143,6 +143,10 @@ const PlaceOrder = () => {
   return (
     <form onSubmit={handleSubmit} className='place-order'>
       <div className="place-order-left">
+        <div className="mobile-back-bar">
+          <button type="button" className="mobile-back-btn" onClick={() => navigate('/cart')} aria-label="Back to cart">←</button>
+          <h2 className="mobile-back-title">Delivery details</h2>
+        </div>
         <p className="title">Delivery Information</p>
         {savedAddresses.length > 0 && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>

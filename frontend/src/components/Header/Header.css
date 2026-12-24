@@ -1,5 +1,5 @@
 .header {
-    height: 34vw;
+    height: 10vw;
     margin: 30px auto;
     background: url('/header_img.png') no-repeat; /* Ensure this image exists in your public folder */
     background-size: cover;
@@ -8,7 +8,7 @@
 }
 
 .header {
-    height: 34vw;
+    height: 30vw;
     margin: 30px auto;
     /* Remove the static background: url(...) line from here */
     background-size: cover;
@@ -16,7 +16,7 @@
     background-position: center; /* Ensures the image stays centered */
     position: relative;
     border-radius: 20px;
-    max-width: 94%; /* Optional: Adds some padding inside the header */
+    max-width: 87%; /* Optional: Adds some padding inside the header */
 }
 
 /* ... keep the rest of your Header.css exactly the same ... */
@@ -57,4 +57,47 @@
 @keyframes fadeIn {
     0% { opacity: 0; }
     100% { opacity: 1; }
+}
+
+@media (max-width: 767px) {
+    .header {
+        height: auto;
+        min-height: 184px;
+        max-width: calc(100% - 32px);
+        margin: 14px auto;
+        border-radius: 16px;
+        display: flex;
+        align-items: flex-end;
+        overflow: hidden;
+    }
+
+    .header-contents {
+        position: relative;
+        bottom: auto;
+        left: auto;
+        max-width: 100%;
+        width: 100%;
+        padding: 20px 18px;
+        gap: 10px;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.58) 100%);
+    }
+
+    .header-contents h2 {
+        font-size: 22px;
+        line-height: 1.25;
+        font-weight: 700;
+    }
+
+    .header-contents p {
+        font-size: 13px;
+        line-height: 1.4;
+        max-width: 95%;
+    }
+
+    .header-contents button {
+        padding: 9px 20px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #262626;
+    }
 }

@@ -1,6 +1,6 @@
 .cook-details-page {
     margin-top: 10px;
-    padding: 20px 35px;
+    padding: 20px 90px;
 }
 
 .back-btn {
@@ -132,5 +132,52 @@
     }
     .cook-banner-info .rating {
         margin: 10px auto 0;
+    }
+}
+
+@media (max-width: 767px) {
+    .cook-details-page {
+        margin-top: 0;
+        padding: 12px 16px 24px;
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 0;
+        margin-bottom: 12px;
+        color: #111827;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .cook-banner {
+        padding: 18px;
+        gap: 14px;
+        border-radius: 14px;
+    }
+
+    .cook-banner-img {
+        width: 112px;
+        height: 112px;
+    }
+
+    .cook-banner-info .title-row {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .cook-banner-info h2 {
+        font-size: 22px;
+    }
+
+    .divider {
+        margin: 22px 0;
+    }
+
+    .cook-menu-section h3 {
+        font-size: 19px;
+        margin-bottom: 14px;
     }
 }

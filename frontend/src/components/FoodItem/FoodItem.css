@@ -1,5 +1,5 @@
 .food-item {
-    width: 100%;
+    width: 80%;
     height: 100%; /* ADDED: Forces the card to stretch to the height of the grid row */
     margin: auto;
     border-radius: 15px;
@@ -168,4 +168,24 @@
 
 .wishlist-icon:hover {
     transform: scale(1.1);
+}
+
+@media (max-width: 767px) {
+    .food-item {
+        width: 100%;
+        border-radius: 14px;
+    }
+
+    .food-item-image {
+        aspect-ratio: 16 / 10;
+    }
+
+    .food-item-info {
+        padding: 14px 16px;
+    }
+
+    .food-item-name-rating p {
+        font-size: 17px;
+        max-width: 220px;
+    }
 }

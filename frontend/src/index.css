@@ -10,3 +10,40 @@ a{
   text-decoration: none;
   color: inherit;
 }
+
+.mobile-back-bar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  body {
+    padding-bottom: 78px;
+  }
+
+  .mobile-back-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .mobile-back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: #111827;
+    font-size: 20px;
+    line-height: 1;
+    padding: 4px 6px 4px 0;
+    cursor: pointer;
+  }
+
+  .mobile-back-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0;
+  }
+}

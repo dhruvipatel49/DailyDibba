@@ -1,7 +1,7 @@
 /* Maintain the top margin for navbar spacing */
 .cooks-page {
     margin-top: 10px;
-    padding: 0 35px; /* Added side padding to match your Cart and Home pages */
+    padding: 0 90px; /* Added side padding to match your Cart and Home pages */
 }
 
 .cooks-header {
@@ -260,4 +260,86 @@
 .cooks-veg-toggle button.active {
     background-color: #ff4c24;
     color: white;
+}
+
+@media (max-width: 767px) {
+    .cooks-page {
+        margin-top: 4px;
+        padding: 12px 16px 24px;
+    }
+
+    .cooks-header {
+        margin-bottom: 16px;
+    }
+
+    .cooks-header h2 {
+        font-size: 22px;
+    }
+
+    .cooks-header p {
+        max-width: 100%;
+        font-size: 13px;
+    }
+
+    .cooks-filter-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 8px;
+        margin-bottom: 12px;
+        scrollbar-width: none;
+    }
+
+    .cooks-filter-bar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .filter-chip {
+        padding: 8px 14px;
+        font-size: 13px;
+        margin-right: 0;
+    }
+
+    .cooks-extra-filters {
+        gap: 8px;
+        margin-bottom: 18px;
+    }
+
+    .cooks-veg-toggle button {
+        padding: 7px 12px;
+        font-size: 13px;
+    }
+
+    .cooks-select {
+        padding: 8px 28px 8px 14px;
+        font-size: 13px;
+    }
+
+    .cooks-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin-top: 16px;
+    }
+
+    .cook-card {
+        border-radius: 14px;
+    }
+
+    .cook-info {
+        padding: 16px;
+    }
+
+    .cook-name-rating {
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .cook-name-rating h3 {
+        font-size: 18px;
+    }
+}
+
+@media (min-width: 540px) and (max-width: 767px) {
+    .cooks-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }

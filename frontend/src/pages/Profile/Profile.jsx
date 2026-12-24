@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext, useCallback } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import './Profile.css';
 import { StoreContext } from '../../context/StoreContext';
 import { assets } from '../../assets/assets';
@@ -35,6 +35,7 @@ const EMPTY_ADDR_FORM = {
 
 const Profile = () => {
   const { user, updateProfile, refreshProfile, showToast, cartData } = useContext(StoreContext);
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const paramTab = searchParams.get('tab');
@@ -245,6 +246,10 @@ const Profile = () => {
 
   return (
     <div className="profile-page">
+      <div className="mobile-back-bar">
+        <button type="button" className="mobile-back-btn" onClick={() => navigate(-1)} aria-label="Go back">←</button>
+        <h2 className="mobile-back-title">Profile</h2>
+      </div>
       {/* Zomato-inspired Cover Banner */}
       <div className="profile-banner">
         <div className="profile-banner-overlay" />

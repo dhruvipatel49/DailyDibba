@@ -134,7 +134,7 @@ const CookMenu = () => {
   };
 
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto', padding: '32px 20px' }}>
+    <div className="cook-menu-page">
       <h2 style={{ color: '#49557e', marginBottom: 24 }}>Today's Menu</h2>
 
       {/* Add / Edit Form */}
@@ -195,7 +195,7 @@ const CookMenu = () => {
             <p style={{ color: '#808080' }}>No dishes added yet. Use the form above to add your first item.</p>
           )}
           {items.map((item) => (
-            <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 16, background: '#fff', border: '1px solid #eee', borderRadius: 10, padding: '12px 16px' }}>
+            <div key={item.id} className="cook-menu-item-card">
               {item.imageUrl && (
                 <img src={imageUrl(item.imageUrl)} alt={item.name} style={{ width: 60, height: 60, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }} />
               )}
@@ -211,7 +211,7 @@ const CookMenu = () => {
                 </p>
                 {item.description && <p style={{ fontSize: 12, color: '#aaa' }}>{item.description}</p>}
               </div>
-              <div style={{ display: 'flex', gap: 8, flexShrink: 0, flexWrap: 'wrap' }}>
+              <div className="cook-menu-item-actions">
                 <button
                   type="button"
                   disabled={busyId === item.id}
